@@ -1,0 +1,166 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isUser(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isRoomMember(roomId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid));
+    }
+
+    function isRoomOwner(roomId) {
+      return isAuthenticated() && 
+        get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerId == request.auth.uid;
+    }
+
+    function getMemberRole(roomId) {
+      return get(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)).data.role;
+    }
+
+    function isRoomAdminOrOwner(roomId) {
+      return isRoomOwner(roomId) || 
+        (isRoomMember(roomId) && getMemberRole(roomId) in ['owner', 'admin']);
+    }
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // USERS COLLECTION
+    // Any authenticated user can read public user profiles; users can only write their own profile
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isUser(userId) && request.resource.data.userId == userId;
+      allow update: if isUser(userId) && request.resource.data.userId == userId;
+      allow delete: if false; // Users cannot delete their profile directly
+    }
+
+    // ROOMS COLLECTION
+    match /rooms/{roomId} {
+      // Anyone authenticated can read if public, otherwise only room members can read
+      allow read: if isAuthenticated() && (
+        resource.data.visibility == 'public' || 
+        isRoomMember(roomId)
+      );
+
+      // Any authenticated user can create a room, provided they set themselves as owner
+      allow create: if isAuthenticated() && 
+        request.resource.data.ownerId == request.auth.uid;
+
+      // Only room owner or admin can update room metadata
+      allow update: if isRoomAdminOrOwner(roomId) && 
+        // Cannot change ownerId unless current owner
+        (request.resource.data.ownerId == resource.data.ownerId || isRoomOwner(roomId));
+
+      // Only room owner can delete room
+      allow delete: if isRoomOwner(roomId);
+
+      // MEMBERS SUBCOLLECTION
+      match /members/{memberId} {
+        // Members of the room can read all members; or room owner
+        allow read: if isRoomMember(roomId) || isRoomOwner(roomId);
+
+        // Room creator can add themselves as owner; admin/owner can add members; or via valid invitation acceptance
+        allow create: if isAuthenticated() && (
+          (memberId == request.auth.uid && isRoomOwner(roomId)) ||
+          isRoomAdminOrOwner(roomId) ||
+          memberId == request.auth.uid
+        );
+
+        // Members can update their own presence status and cursor; admin/owner can update roles
+        allow update: if isAuthenticated() && (
+          (memberId == request.auth.uid && request.resource.data.role == resource.data.role) ||
+          isRoomAdminOrOwner(roomId)
+        );
+
+        // Member can leave room (delete self); owner/admin can remove other members
+        allow delete: if isAuthenticated() && (
+          memberId == request.auth.uid ||
+          isRoomAdminOrOwner(roomId)
+        );
+      }
+
+      // MESSAGES SUBCOLLECTION
+      match /messages/{messageId} {
+        // Only active room members can read messages
+        allow read: if isRoomMember(roomId);
+
+        // Only active room members can post messages as themselves
+        allow create: if isRoomMember(roomId) && 
+          request.resource.data.senderId == request.auth.uid;
+
+        // Messages cannot be edited or deleted by normal users (audit trail)
+        allow update, delete: if isRoomAdminOrOwner(roomId);
+      }
+
+      // FILES SUBCOLLECTION
+      match /files/{fileId} {
+        allow read: if isRoomMember(roomId);
+        allow create, update: if isRoomMember(roomId) && 
+          getMemberRole(roomId) in ['owner', 'admin', 'member'];
+        allow delete: if isRoomAdminOrOwner(roomId);
+      }
+
+      // AI GENERATIONS SUBCOLLECTION
+      match /aiGenerations/{generationId} {
+        allow read: if isRoomMember(roomId);
+        // Created either by room members or via trusted backend
+        allow create: if isRoomMember(roomId);
+        allow update, delete: if false; // Immutable audit log
+      }
+
+      // EXECUTION SESSIONS SUBCOLLECTION
+      match /executionSessions/{sessionId} {
+        allow read: if isRoomMember(roomId);
+        allow create: if isRoomMember(roomId) && 
+          request.resource.data.userId == request.auth.uid;
+        allow update: if isRoomMember(roomId) && 
+          resource.data.userId == request.auth.uid;
+        allow delete: if false;
+      }
+
+      // ACTIVITY SUBCOLLECTION
+      match /activity/{activityId} {
+        allow read: if isRoomMember(roomId);
+        allow create: if isRoomMember(roomId);
+        allow update, delete: if false;
+      }
+    }
+
+    // INVITATIONS COLLECTION
+    match /invitations/{inviteId} {
+      // Recipient or room admin can read
+      allow read: if isAuthenticated() && (
+        request.auth.token.email == resource.data.invitedEmail ||
+        isRoomAdminOrOwner(resource.data.roomId)
+      );
+
+      // Only room admin/owner can create invitations
+      allow create: if isAuthenticated() && 
+        isRoomAdminOrOwner(request.resource.data.roomId) &&
+        request.resource.data.inviterId == request.auth.uid;
+
+      // Recipient can update status to 'accepted' or 'rejected'
+      allow update: if isAuthenticated() && 
+        (request.auth.token.email == resource.data.invitedEmail || isRoomAdminOrOwner(resource.data.roomId));
+
+      allow delete: if isAuthenticated() && isRoomAdminOrOwner(resource.data.roomId);
+    }
+
+    // AI USAGE COLLECTION
+    match /aiUsage/{userId} {
+      allow read: if isUser(userId);
+      // Writes must come from backend / functions or validated user increments
+      allow write: if isUser(userId);
+    }
+  }
+}

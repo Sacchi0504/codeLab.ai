@@ -1,0 +1,28 @@
+import React from 'react';
+import Navbar from '../components/common/Navbar';
+import Footer from '../components/common/Footer';
+import HeroSection from '../components/landing/HeroSection';
+import ProductPreview from '../components/landing/ProductPreview';
+import FeaturesSection from '../components/landing/FeaturesSection';
+import HowItWorksSection from '../components/landing/HowItWorksSection';
+import UseCasesSection from '../components/landing/UseCasesSection';
+import PricingSection from '../components/landing/PricingSection';
+import CtaSection from '../components/landing/CtaSection';
+
+export default function LandingPage() {
+  return (
+    <div className="min-h-screen bg-[#09090B] text-white flex flex-col selection:bg-purple-600/30 selection:text-purple-200">
+      <Navbar />
+      <main className="flex-1">
+        <HeroSection />
+        <ProductPreview />
+        <FeaturesSection />
+        <HowItWorksSection />
+        <UseCasesSection />
+        <PricingSection />
+        <CtaSection />
+      </main>
+      <Footer />
+    </div>
+  );
+}

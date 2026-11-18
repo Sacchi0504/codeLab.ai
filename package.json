@@ -1,0 +1,28 @@
+{
+  "name": "codelab-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CodeLab AI — Collaborative Real-Time AI Coding Platform",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "test": "npm test --prefix backend",
+    "emulators": "firebase emulators:start"
+  },
+  "keywords": [
+    "collaborative-coding",
+    "ai",
+    "firebase",
+    "groq",
+    "webcontainers",
+    "yjs"
+  ],
+  "author": "CodeLab AI Team",
+  "license": "MIT"
+}

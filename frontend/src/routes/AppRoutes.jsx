@@ -1,18 +1,33 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import Login from '../screens/login';
-import Register from '../screens/register'; // Import Register component
-import Home from '../screens/Home';
-import Project from '../screens/Project';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import LandingPage from '../screens/LandingPage';
+import DashboardPage from '../screens/DashboardPage';
+import WorkspacePage from '../screens/WorkspacePage';
+import LoginPage from '../screens/LoginPage';
+import RegisterPage from '../screens/RegisterPage';
 
 const AppRoutes = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/project" element={<Project />} />
+        {/* Landing Page */}
+        <Route path="/" element={<LandingPage />} />
+
+        {/* Application Dashboard */}
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/home" element={<Navigate to="/dashboard" replace />} />
+
+        {/* Collaborative Coding Room — The Core Product */}
+        <Route path="/workspace" element={<WorkspacePage />} />
+        <Route path="/project" element={<WorkspacePage />} />
+        <Route path="/room/:roomId" element={<WorkspacePage />} />
+
+        {/* Authentication */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

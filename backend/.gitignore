@@ -1,0 +1,10 @@
+# Backend Dependencies & Local Secrets
+node_modules/
+.env
+*.env
+!*.env.example
+*.log
+serviceAccountKey.json
+*serviceAccount*.json
+*credentials*.json
+.DS_Store

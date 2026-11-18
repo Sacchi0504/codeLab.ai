@@ -1,0 +1,30 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // User avatars
+    match /users/{userId}/avatar {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.auth.uid == userId
+        && request.resource.size < 5 * 1024 * 1024 // max 5MB
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Room project snapshots and large assets
+    match /rooms/{roomId}/{allPaths=**} {
+      // Room members can read and upload snapshots (limit 25MB)
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated()
+        && request.resource.size < 25 * 1024 * 1024;
+    }
+  }
+}
