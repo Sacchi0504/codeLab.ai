@@ -8,10 +8,7 @@ import {
 } from 'firebase/auth';
 import { 
   getFirestore, 
-  connectFirestoreEmulator,
-  initializeFirestore,
-  persistentLocalCache,
-  persistentMultipleTabManager
+  connectFirestoreEmulator 
 } from 'firebase/firestore';
 import { getStorage, connectStorageEmulator } from 'firebase/storage';
 
@@ -45,18 +42,8 @@ setPersistence(auth, browserLocalPersistence).catch(err => {
   console.warn("Could not set browserLocalPersistence on Firebase Auth:", err);
 });
 
-// Firestore with multi-tab persistence
-let dbInstance;
-try {
-  dbInstance = initializeFirestore(app, {
-    localCache: persistentLocalCache({
-      tabManager: persistentMultipleTabManager()
-    })
-  });
-} catch {
-  dbInstance = getFirestore(app);
-}
-export const db = dbInstance;
+// Firestore instance
+export const db = getFirestore(app);
 
 // Storage
 export const storage = getStorage(app);

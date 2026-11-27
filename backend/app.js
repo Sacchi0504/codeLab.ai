@@ -8,9 +8,18 @@ import authRoutes from './routes/auth.routes.js';
 
 const app = express();
 
-const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:5173';
+const rawOrigins = process.env.CORS_ORIGIN 
+  ? process.env.CORS_ORIGIN.split(',').map(s => s.trim().replace(/\/$/, '')) 
+  : ['http://localhost:5173'];
+const allowedOrigins = Array.from(new Set([...rawOrigins, 'http://localhost:5173', 'http://127.0.0.1:5173']));
+
 app.use(cors({
-  origin: [corsOrigin, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin) || process.env.CORS_ORIGIN === '*') {
+      return callback(null, true);
+    }
+    return callback(null, origin);
+  },
   credentials: true
 }));
 

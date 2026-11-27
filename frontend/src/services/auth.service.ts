@@ -28,12 +28,28 @@ export const registerWithEmailPassword = async (
 ): Promise<{ user: User; profile: UserProfile }> => {
   const cred = await createUserWithEmailAndPassword(auth, email, pass);
   if (displayName) {
-    await updateProfile(cred.user, { displayName });
+    try {
+      await updateProfile(cred.user, { displayName });
+    } catch (e) {
+      console.warn('[auth.service] updateProfile warning:', e);
+    }
   }
-  const profile = await ensureUserProfile(cred.user, {
-    displayName: displayName || email.split('@')[0],
-    username: username || email.split('@')[0]
-  });
+  let profile: UserProfile;
+  try {
+    profile = await ensureUserProfile(cred.user, {
+      displayName: displayName || email.split('@')[0],
+      username: username || email.split('@')[0]
+    });
+  } catch (err) {
+    console.warn('[auth.service] ensureUserProfile warning:', err);
+    profile = {
+      userId: cred.user.uid,
+      email: cred.user.email || email,
+      displayName: displayName || email.split('@')[0],
+      username: username || email.split('@')[0],
+      avatarUrl: `https://api.dicebear.com/7.x/identicon/svg?seed=${cred.user.uid}`
+    };
+  }
   return { user: cred.user, profile };
 };
 
@@ -42,28 +58,55 @@ export const loginWithEmailPassword = async (
   pass: string
 ): Promise<{ user: User; profile: UserProfile | null }> => {
   const cred = await signInWithEmailAndPassword(auth, email, pass);
-  let profile = await getUserProfile(cred.user.uid);
+  let profile: UserProfile | null = null;
+  try {
+    profile = await getUserProfile(cred.user.uid);
+  } catch {}
   if (!profile) {
-    profile = await ensureUserProfile(cred.user);
+    try {
+      profile = await ensureUserProfile(cred.user);
+    } catch {}
   }
   return { user: cred.user, profile };
 };
 
 export const loginWithGoogle = async (): Promise<{ user: User; profile: UserProfile }> => {
   const cred = await signInWithPopup(auth, googleProvider);
-  const profile = await ensureUserProfile(cred.user, {
-    displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
-    username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
-  });
+  let profile: UserProfile;
+  try {
+    profile = await ensureUserProfile(cred.user, {
+      displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
+      username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
+    });
+  } catch {
+    profile = {
+      userId: cred.user.uid,
+      email: cred.user.email || '',
+      displayName: cred.user.displayName || 'Developer',
+      username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`,
+      avatarUrl: cred.user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${cred.user.uid}`
+    };
+  }
   return { user: cred.user, profile };
 };
 
 export const loginWithGithub = async (): Promise<{ user: User; profile: UserProfile }> => {
   const cred = await signInWithPopup(auth, githubProvider);
-  const profile = await ensureUserProfile(cred.user, {
-    displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
-    username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
-  });
+  let profile: UserProfile;
+  try {
+    profile = await ensureUserProfile(cred.user, {
+      displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
+      username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
+    });
+  } catch {
+    profile = {
+      userId: cred.user.uid,
+      email: cred.user.email || '',
+      displayName: cred.user.displayName || 'Developer',
+      username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`,
+      avatarUrl: cred.user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${cred.user.uid}`
+    };
+  }
   return { user: cred.user, profile };
 };
 
