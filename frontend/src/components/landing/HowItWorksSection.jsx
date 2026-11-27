@@ -86,39 +86,3 @@ export default function HowItWorksSection() {
     </section>
   );
 }
-            >
-              <div>
-                {/* Step badge & icon */}
-                <div className="flex items-center justify-between mb-6">
-                  <span className="text-2xl font-mono font-bold text-white/90 group-hover:text-purple-400 transition">
-                    {item.step}
-                  </span>
-                  <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-white/70 group-hover:text-purple-300 group-hover:border-purple-500/30 transition">
-                    <i className={`${item.icon} text-lg`}></i>
-                  </div>
-                </div>
-
-                <div className="text-xs font-mono text-purple-400 uppercase tracking-wider mb-1">
-                  {item.subtitle}
-                </div>
-                <h3 className="text-xl font-semibold text-white mb-3">
-                  {item.title}
-                </h3>
-                <p className="text-white/60 text-sm leading-relaxed mb-6">
-                  {item.description}
-                </p>
-              </div>
-
-              {/* Realistic Code Block Preview */}
-              <div className="p-3 bg-[#09090B] rounded-lg border border-white/[0.06] font-mono text-[11px] text-white/70 whitespace-pre-line leading-relaxed">
-                {item.codeSnippet}
-              </div>
-            </div>
-          ))}
-
-        </div>
-
-      </div>
-    </section>
-  );
-}
