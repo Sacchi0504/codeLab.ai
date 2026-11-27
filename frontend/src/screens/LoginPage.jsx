@@ -50,7 +50,16 @@ export default function LoginPage() {
       showToast('Authenticated via Google!', 'success');
       navigate('/dashboard');
     } catch (err) {
-      if (err.code !== 'auth/popup-closed-by-user') {
+      console.warn('[Google Auth] Sign-in error:', err.code, err.message);
+      if (err.code === 'auth/popup-closed-by-user') {
+        setError('Google sign-in popup was closed before completing. Please try again.');
+      } else if (err.code === 'auth/popup-blocked') {
+        setError('Sign-in popup was blocked by your browser. Please allow popups for this site.');
+      } else if (err.code === 'auth/unauthorized-domain') {
+        setError('Domain not authorized in Firebase. Please open via http://localhost:5173 (not 127.0.0.1) or add your domain in Firebase Authentication > Settings > Authorized domains.');
+      } else if (err.code === 'auth/operation-not-allowed') {
+        setError('Google Sign-In provider is disabled in Firebase Console. Go to Firebase Console > Authentication > Sign-in method and enable Google.');
+      } else {
         setError(err.message || 'Google authentication failed.');
       }
     } finally {
