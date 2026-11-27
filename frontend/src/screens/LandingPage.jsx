@@ -2,6 +2,7 @@ import React from 'react';
 import Navbar from '../components/common/Navbar';
 import Footer from '../components/common/Footer';
 import HeroSection from '../components/landing/HeroSection';
+import ProductPreview from '../components/landing/ProductPreview';
 import FeaturesSection from '../components/landing/FeaturesSection';
 import CollaborationSection from '../components/landing/CollaborationSection';
 import HowItWorksSection from '../components/landing/HowItWorksSection';
@@ -15,6 +16,7 @@ export default function LandingPage() {
       <Navbar />
       <main className="flex-1">
         <HeroSection />
+        <ProductPreview />
         <FeaturesSection />
         <CollaborationSection />
         <HowItWorksSection />

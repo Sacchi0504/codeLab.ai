@@ -10,7 +10,7 @@ export default function HeroSection() {
   };
 
   return (
-    <section id="hero" className="relative pt-16 pb-14 md:pt-24 md:pb-20 overflow-hidden bg-[#FFF9F5]">
+    <section id="hero" className="relative pt-16 pb-8 md:pt-20 md:pb-10 overflow-hidden bg-[#FFF9F5]">
       {/* Subtle warm ambient lighting */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#E98B70]/10 blur-[120px] rounded-full pointer-events-none"></div>
       <div className="absolute top-1/3 left-1/4 w-[350px] h-[350px] bg-[#A99BE8]/10 blur-[120px] rounded-full pointer-events-none"></div>

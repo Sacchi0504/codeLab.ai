@@ -52,7 +52,7 @@ export default function ProductPreview() {
   };
 
   return (
-    <section id="preview" className="relative px-4 sm:px-6 lg:px-8 pb-24 max-w-7xl mx-auto">
+    <section id="preview" className="relative px-4 sm:px-6 lg:px-8 pb-20 max-w-7xl mx-auto">
       {/* Outer frame styling */}
       <div className="relative rounded-2xl p-[1px] bg-gradient-to-b from-[#E98B70]/30 via-[#E9E1DC] to-[#A99BE8]/20 shadow-xl shadow-black/10">
         <div className="rounded-[15px] bg-[#171B21] overflow-hidden border border-white/10">
