@@ -10,15 +10,8 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
-    headers: {
-      'Cross-Origin-Embedder-Policy': 'require-corp',
-      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
-    },
   },
   preview: {
-    headers: {
-      'Cross-Origin-Embedder-Policy': 'require-corp',
-      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
-    },
+    port: 5173,
   },
 })
