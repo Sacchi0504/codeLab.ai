@@ -2,6 +2,8 @@ import {
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
   signInWithPopup, 
+  signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider, 
   GithubAuthProvider, 
   signOut as firebaseSignOut, 
@@ -70,44 +72,109 @@ export const loginWithEmailPassword = async (
   return { user: cred.user, profile };
 };
 
-export const loginWithGoogle = async (): Promise<{ user: User; profile: UserProfile }> => {
-  const cred = await signInWithPopup(auth, googleProvider);
-  let profile: UserProfile;
+export const loginWithGoogle = async (): Promise<{ user: User; profile: UserProfile } | void> => {
   try {
-    profile = await ensureUserProfile(cred.user, {
-      displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
-      username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
-    });
-  } catch {
-    profile = {
-      userId: cred.user.uid,
-      email: cred.user.email || '',
-      displayName: cred.user.displayName || 'Developer',
-      username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`,
-      avatarUrl: cred.user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${cred.user.uid}`
-    };
+    const cred = await signInWithPopup(auth, googleProvider);
+    let profile: UserProfile;
+    try {
+      profile = await ensureUserProfile(cred.user, {
+        displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
+        username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
+      });
+    } catch {
+      profile = {
+        userId: cred.user.uid,
+        email: cred.user.email || '',
+        displayName: cred.user.displayName || 'Developer',
+        username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`,
+        avatarUrl: cred.user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${cred.user.uid}`
+      };
+    }
+    return { user: cred.user, profile };
+  } catch (err: any) {
+    console.warn('[auth.service] Google popup error or COOP restriction:', err?.code, err?.message);
+    // If popup was blocked or closed by Cross-Origin-Opener-Policy or extension:
+    if (
+      err?.code === 'auth/popup-closed-by-user' || 
+      err?.code === 'auth/popup-blocked' || 
+      err?.code === 'auth/cancelled-popup-request' ||
+      (err?.message && err.message.toLowerCase().includes('cross-origin-opener-policy'))
+    ) {
+      console.info('[auth.service] Initiating Google signInWithRedirect as foolproof fallback...');
+      await signInWithRedirect(auth, googleProvider);
+      return;
+    }
+    throw err;
   }
-  return { user: cred.user, profile };
 };
 
-export const loginWithGithub = async (): Promise<{ user: User; profile: UserProfile }> => {
-  const cred = await signInWithPopup(auth, githubProvider);
-  let profile: UserProfile;
+export const loginWithGoogleRedirect = async (): Promise<void> => {
+  await signInWithRedirect(auth, googleProvider);
+};
+
+export const loginWithGithub = async (): Promise<{ user: User; profile: UserProfile } | void> => {
   try {
-    profile = await ensureUserProfile(cred.user, {
-      displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
-      username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
-    });
-  } catch {
-    profile = {
-      userId: cred.user.uid,
-      email: cred.user.email || '',
-      displayName: cred.user.displayName || 'Developer',
-      username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`,
-      avatarUrl: cred.user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${cred.user.uid}`
-    };
+    const cred = await signInWithPopup(auth, githubProvider);
+    let profile: UserProfile;
+    try {
+      profile = await ensureUserProfile(cred.user, {
+        displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
+        username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
+      });
+    } catch {
+      profile = {
+        userId: cred.user.uid,
+        email: cred.user.email || '',
+        displayName: cred.user.displayName || 'Developer',
+        username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`,
+        avatarUrl: cred.user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${cred.user.uid}`
+      };
+    }
+    return { user: cred.user, profile };
+  } catch (err: any) {
+    console.warn('[auth.service] GitHub popup error or COOP restriction:', err?.code, err?.message);
+    if (
+      err?.code === 'auth/popup-closed-by-user' || 
+      err?.code === 'auth/popup-blocked' || 
+      err?.code === 'auth/cancelled-popup-request' ||
+      (err?.message && err.message.toLowerCase().includes('cross-origin-opener-policy'))
+    ) {
+      console.info('[auth.service] Initiating GitHub signInWithRedirect as fallback...');
+      await signInWithRedirect(auth, githubProvider);
+      return;
+    }
+    throw err;
   }
-  return { user: cred.user, profile };
+};
+
+export const loginWithGithubRedirect = async (): Promise<void> => {
+  await signInWithRedirect(auth, githubProvider);
+};
+
+export const checkRedirectResult = async (): Promise<{ user: User; profile: UserProfile } | null> => {
+  try {
+    const cred = await getRedirectResult(auth);
+    if (!cred || !cred.user) return null;
+    let profile: UserProfile;
+    try {
+      profile = await ensureUserProfile(cred.user, {
+        displayName: cred.user.displayName || cred.user.email?.split('@')[0] || 'Developer',
+        username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`
+      });
+    } catch {
+      profile = {
+        userId: cred.user.uid,
+        email: cred.user.email || '',
+        displayName: cred.user.displayName || 'Developer',
+        username: cred.user.email?.split('@')[0] || `user_${cred.user.uid.slice(0, 6)}`,
+        avatarUrl: cred.user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${cred.user.uid}`
+      };
+    }
+    return { user: cred.user, profile };
+  } catch (err) {
+    console.warn('[auth.service] checkRedirectResult note:', err);
+    return null;
+  }
 };
 
 export const logout = async (): Promise<void> => {
@@ -139,7 +206,10 @@ export default {
   registerWithEmailPassword,
   loginWithEmailPassword,
   loginWithGoogle,
+  loginWithGoogleRedirect,
   loginWithGithub,
+  loginWithGithubRedirect,
+  checkRedirectResult,
   logout,
   resetPassword,
   verifyEmail,

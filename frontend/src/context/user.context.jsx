@@ -4,7 +4,10 @@ import {
   loginWithEmailPassword, 
   registerWithEmailPassword, 
   loginWithGoogle, 
+  loginWithGoogleRedirect,
   loginWithGithub, 
+  loginWithGithubRedirect,
+  checkRedirectResult,
   logout as authLogout, 
   resetPassword,
   getAuthToken
@@ -20,6 +23,23 @@ export const UserProvider = ({ children }) => {
   const [token, setToken] = useState(null);
 
   useEffect(() => {
+    // 1. Check for pending redirect sign-in result from Google/GitHub
+    checkRedirectResult()
+      .then(async (result) => {
+        if (result && result.user) {
+          console.info('[UserContext] Resolved redirect sign-in for:', result.user.email);
+          setUser(result.user);
+          if (result.profile) setProfile(result.profile);
+          const userToken = await result.user.getIdToken();
+          setToken(userToken);
+          localStorage.setItem('token', userToken);
+        }
+      })
+      .catch((err) => {
+        console.warn('[UserContext] checkRedirectResult error:', err);
+      });
+
+    // 2. Continuous Auth State Listener
     const unsubscribe = subscribeToAuthState(async (firebaseUser) => {
       if (firebaseUser) {
         setUser(firebaseUser);
@@ -73,22 +93,34 @@ export const UserProvider = ({ children }) => {
 
   const signInGoogle = async () => {
     const result = await loginWithGoogle();
-    setUser(result.user);
-    if (result.profile) setProfile(result.profile);
-    const idToken = await result.user.getIdToken();
-    setToken(idToken);
-    localStorage.setItem('token', idToken);
+    if (result && result.user) {
+      setUser(result.user);
+      if (result.profile) setProfile(result.profile);
+      const idToken = await result.user.getIdToken();
+      setToken(idToken);
+      localStorage.setItem('token', idToken);
+    }
     return result;
+  };
+
+  const signInGoogleRedirect = async () => {
+    return await loginWithGoogleRedirect();
   };
 
   const signInGithub = async () => {
     const result = await loginWithGithub();
-    setUser(result.user);
-    if (result.profile) setProfile(result.profile);
-    const idToken = await result.user.getIdToken();
-    setToken(idToken);
-    localStorage.setItem('token', idToken);
+    if (result && result.user) {
+      setUser(result.user);
+      if (result.profile) setProfile(result.profile);
+      const idToken = await result.user.getIdToken();
+      setToken(idToken);
+      localStorage.setItem('token', idToken);
+    }
     return result;
+  };
+
+  const signInGithubRedirect = async () => {
+    return await loginWithGithubRedirect();
   };
 
   const logout = async () => {
@@ -120,7 +152,9 @@ export const UserProvider = ({ children }) => {
       login,
       register,
       signInGoogle,
+      signInGoogleRedirect,
       signInGithub,
+      signInGithubRedirect,
       logout,
       resetPassword,
       getToken: getAuthToken

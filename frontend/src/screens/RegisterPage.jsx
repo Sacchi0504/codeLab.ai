@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { UserContext } from '../context/user.context';
 import { useToast } from '../context/toast.context';
@@ -13,9 +13,16 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const { register, signInGoogle, signInGithub } = useContext(UserContext);
+  const { user, register, signInGoogle, signInGoogleRedirect, signInGithub } = useContext(UserContext);
   const { showToast } = useToast();
   const navigate = useNavigate();
+
+  // Redirect to dashboard if user is already authenticated or just returned from redirect sign-in
+  useEffect(() => {
+    if (user) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -63,16 +70,16 @@ export default function RegisterPage() {
     setLoading(true);
     setError('');
     try {
-      await signInGoogle();
-      showToast('Signed up via Google!', 'success');
-      navigate('/dashboard');
+      const result = await signInGoogle();
+      if (result && result.user) {
+        showToast('Signed up via Google!', 'success');
+        navigate('/dashboard');
+      } else {
+        showToast('Connecting to Google secure sign-in...', 'info');
+      }
     } catch (err) {
       console.warn('[Google Auth] Sign-up error:', err.code, err.message);
-      if (err.code === 'auth/popup-closed-by-user') {
-        setError('Google sign-in popup was closed before completing. Please try again.');
-      } else if (err.code === 'auth/popup-blocked') {
-        setError('Sign-in popup was blocked by your browser. Please allow popups for this site.');
-      } else if (err.code === 'auth/unauthorized-domain') {
+      if (err.code === 'auth/unauthorized-domain') {
         setError('Domain not authorized in Firebase. Please open via http://localhost:5173 (not 127.0.0.1) or add your domain in Firebase Authentication > Settings > Authorized domains.');
       } else if (err.code === 'auth/operation-not-allowed') {
         setError('Google Sign-In provider is disabled in Firebase Console. Go to Firebase Console > Authentication > Sign-in method and enable Google.');
@@ -88,9 +95,13 @@ export default function RegisterPage() {
     setLoading(true);
     setError('');
     try {
-      await signInGithub();
-      showToast('Signed up via GitHub!', 'success');
-      navigate('/dashboard');
+      const result = await signInGithub();
+      if (result && result.user) {
+        showToast('Signed up via GitHub!', 'success');
+        navigate('/dashboard');
+      } else {
+        showToast('Connecting to GitHub secure sign-in...', 'info');
+      }
     } catch (err) {
       if (err.code !== 'auth/popup-closed-by-user') {
         setError(err.message || 'GitHub registration failed.');
@@ -261,7 +272,7 @@ export default function RegisterPage() {
               type="button"
               onClick={handleGithubSignup}
               disabled={loading}
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-[#FFF9F5] border border-[#E9E1DC] text-xs font-medium text-[#20212A] transition disabled:opacity-50 shadow-sm"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-[#FFF9F5] border border-[#E9E1DC] text-xs font-medium text-[#20212A] transition disabled:opacity-50 shadow-sm cursor-pointer"
             >
               <i className="ri-github-fill text-base"></i>
               <span>GitHub</span>
@@ -270,10 +281,20 @@ export default function RegisterPage() {
               type="button"
               onClick={handleGoogleSignup}
               disabled={loading}
-              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-[#FFF9F5] border border-[#E9E1DC] text-xs font-medium text-[#20212A] transition disabled:opacity-50 shadow-sm"
+              className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-[#FFF9F5] border border-[#E9E1DC] text-xs font-medium text-[#20212A] transition disabled:opacity-50 shadow-sm cursor-pointer"
             >
               <i className="ri-google-fill text-base text-rose-500"></i>
               <span>Google</span>
+            </button>
+          </div>
+
+          <div className="mt-2.5 text-center">
+            <button
+              type="button"
+              onClick={() => signInGoogleRedirect()}
+              className="text-[11px] text-[#66636A] hover:text-[#E98B70] underline transition cursor-pointer"
+            >
+              Popup blocked? Use direct Google redirect
             </button>
           </div>
         </div>
