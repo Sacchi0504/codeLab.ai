@@ -57,7 +57,6 @@ export default function CodeEditor({
         const parsed = JSON.parse(fileContent);
         onChangeContent(JSON.stringify(parsed, null, 2));
       } else {
-        // Standard code beautify indent trim
         const cleaned = fileContent
           .split('\n')
           .map(line => line.trimEnd())
@@ -73,16 +72,16 @@ export default function CodeEditor({
   // Generate line numbers array
   const lines = (fileContent || '').split('\n');
 
-  // Simulated peer remote cursors
+  // Remote peer cursors
   const remotePeersInThisFile = (activePeers || []).filter(
     p => p.activeFile === activeFile && p.cursor
   );
 
   return (
-    <div className="flex-1 flex flex-col bg-[#09090B] h-full overflow-hidden select-text border-r border-white/[0.08]">
+    <div className="flex-1 flex flex-col bg-[#171B21] h-full overflow-hidden select-text border-r border-[#292F39]">
       
       {/* Top File Tab Bar */}
-      <div className="h-9 bg-[#0E0E12] border-b border-white/[0.08] flex items-center justify-between px-2 select-none">
+      <div className="h-9 bg-[#202630] border-b border-[#292F39] flex items-center justify-between px-2 select-none">
         
         {/* Opened File Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto max-w-[80%] scrollbar-none font-mono text-xs">
@@ -94,8 +93,8 @@ export default function CodeEditor({
                 onClick={() => onSelectTab(tabName)}
                 className={`group flex items-center gap-2 px-3 py-1.5 rounded-t text-xs cursor-pointer transition ${
                   isActive
-                    ? 'bg-[#09090B] text-white border-t-2 border-purple-500 font-medium'
-                    : 'text-white/50 hover:text-white/80 hover:bg-white/[0.03]'
+                    ? 'bg-[#171B21] text-[#F4F4F5] border-t-2 border-[#E98B70] font-medium'
+                    : 'text-[#A8AFB9] hover:text-[#F4F4F5] hover:bg-[#292F39]'
                 }`}
               >
                 <span>{tabName}</span>
@@ -118,9 +117,9 @@ export default function CodeEditor({
         {/* Editor Utility Actions */}
         <div className="flex items-center gap-2 text-xs">
           {/* Save Status Indicator */}
-          <div className="flex items-center gap-1.5 text-[11px] font-mono text-white/40">
+          <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#A8AFB9]">
             <span className={`w-1.5 h-1.5 rounded-full ${
-              saveStatus === 'Saved' ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
+              saveStatus === 'Saved' ? 'bg-[#8FC99B]' : 'bg-[#E98B70] animate-pulse'
             }`}></span>
             <span>{saveStatus}</span>
           </div>
@@ -129,7 +128,7 @@ export default function CodeEditor({
           <select
             value={selectedLanguage}
             onChange={(e) => setSelectedLanguage(e.target.value)}
-            className="bg-[#151519] border border-white/10 rounded px-2 py-0.5 text-[11px] text-white/70 outline-none font-mono"
+            className="bg-[#292F39] border border-white/10 rounded px-2 py-0.5 text-[11px] text-[#A8AFB9] outline-none font-mono"
           >
             <option value="javascript">JavaScript</option>
             <option value="typescript">TypeScript</option>
@@ -142,7 +141,7 @@ export default function CodeEditor({
           <button
             onClick={formatCode}
             title="Format Code"
-            className="p-1 rounded text-white/50 hover:text-white hover:bg-white/5 transition"
+            className="p-1 rounded text-[#A8AFB9] hover:text-[#F4F4F5] hover:bg-[#292F39] transition"
           >
             <i className="ri-align-left text-sm"></i>
           </button>
@@ -151,7 +150,7 @@ export default function CodeEditor({
           <button
             onClick={copyEntireCode}
             title="Copy Code"
-            className="p-1 rounded text-white/50 hover:text-white hover:bg-white/5 transition"
+            className="p-1 rounded text-[#A8AFB9] hover:text-[#F4F4F5] hover:bg-[#292F39] transition"
           >
             <i className="ri-file-copy-line text-sm"></i>
           </button>
@@ -163,7 +162,7 @@ export default function CodeEditor({
       <div className="flex-1 flex overflow-hidden relative font-mono text-xs">
         
         {/* Line Numbers Column */}
-        <div className="w-12 bg-[#0C0C0F] border-r border-white/[0.06] select-none text-right pr-3 pt-3 text-white/20 font-mono text-xs space-y-0 leading-5">
+        <div className="w-12 bg-[#171B21] border-r border-[#292F39] select-none text-right pr-3 pt-3 text-[#66636A] font-mono text-xs space-y-0 leading-5">
           {lines.map((_, index) => (
             <div key={index} className="h-5">
               {index + 1}
@@ -172,7 +171,7 @@ export default function CodeEditor({
         </div>
 
         {/* Textarea Editor Area with syntax feel */}
-        <div className="flex-1 relative h-full overflow-auto bg-[#09090B]">
+        <div className="flex-1 relative h-full overflow-auto bg-[#171B21]">
           
           {/* Simulated collaborative remote cursors overlays */}
           {remotePeersInThisFile.map((peer, idx) => {
@@ -186,13 +185,13 @@ export default function CodeEditor({
               >
                 <span
                   className="w-[2px] h-4 animate-cursor-blink"
-                  style={{ backgroundColor: peer.color || '#38BDF8' }}
+                  style={{ backgroundColor: peer.color || '#8FC99B' }}
                 ></span>
                 <span
                   className="ml-0.5 px-1 py-0.2 rounded text-[9px] font-semibold text-black leading-none shadow"
-                  style={{ backgroundColor: peer.color || '#38BDF8' }}
+                  style={{ backgroundColor: peer.color || '#8FC99B' }}
                 >
-                  {peer.name || 'Elena'}
+                  {peer.name || 'Peer'}
                 </span>
               </div>
             );
@@ -204,21 +203,21 @@ export default function CodeEditor({
             onKeyUp={handleCursorMove}
             onClick={handleCursorMove}
             spellCheck="false"
-            className="w-full h-full bg-transparent text-[#E2E8F0] p-3 outline-none resize-none font-mono text-xs leading-5 whitespace-pre selection:bg-purple-600/35 selection:text-purple-100"
+            className="w-full h-full bg-transparent text-[#F4F4F5] p-3 outline-none resize-none font-mono text-xs leading-5 whitespace-pre selection:bg-[#E98B70]/30 selection:text-white"
           />
         </div>
 
       </div>
 
       {/* Editor Status Bar */}
-      <div className="h-6 bg-[#0C0C0F] border-t border-white/[0.06] px-3 flex items-center justify-between text-[11px] font-mono text-white/40 select-none">
+      <div className="h-6 bg-[#202630] border-t border-[#292F39] px-3 flex items-center justify-between text-[11px] font-mono text-[#A8AFB9] select-none">
         <div className="flex items-center gap-4">
           <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
           <span>UTF-8</span>
           <span>Spaces: 2</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-purple-400 font-medium">{activeFile}</span>
+          <span className="text-[#E98B70] font-medium">{activeFile}</span>
           <span>•</span>
           <span>CodeLab AI Workspace</span>
         </div>

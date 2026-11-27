@@ -69,98 +69,96 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-white flex flex-col md:flex-row selection:bg-purple-600/30 selection:text-purple-200">
+    <div className="min-h-screen bg-[#FFF9F5] text-[#20212A] flex flex-col md:flex-row font-sans selection:bg-[#E98B70]/20 selection:text-[#20212A]">
       
       {/* SIDEBAR NAVIGATION */}
-      <aside className="w-full md:w-64 bg-[#0C0C0F] border-r border-white/[0.08] flex flex-col justify-between flex-shrink-0 z-20">
+      <aside className="w-full md:w-64 bg-white border-r border-[#E9E1DC] flex flex-col justify-between flex-shrink-0 z-20 shadow-sm">
         <div>
           {/* Logo brand */}
-          <div className="p-5 border-b border-white/[0.08] flex items-center justify-between">
+          <div className="p-5 border-b border-[#E9E1DC] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-purple-600 to-indigo-600 p-[1px]">
-                <div className="w-full h-full bg-[#09090B] rounded-[7px] flex items-center justify-center">
-                  <svg className="w-4 h-4 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                    <polyline points="16 18 22 12 16 6"></polyline>
-                    <polyline points="8 6 2 12 8 18"></polyline>
-                    <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
-                  </svg>
-                </div>
+              <div className="w-8 h-8 rounded-lg bg-[#E98B70] flex items-center justify-center text-white">
+                <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <polyline points="16 18 22 12 16 6"></polyline>
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                  <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
+                </svg>
               </div>
               <div className="flex flex-col">
-                <span className="font-semibold text-white tracking-tight text-sm">CodeLab AI</span>
-                <span className="text-[10px] text-white/40 font-mono">Firebase Workstation</span>
+                <span className="font-heading font-bold text-[#20212A] tracking-tight text-base">CodeLab</span>
+                <span className="text-[10px] text-[#66636A] font-sans">Workspace Dashboard</span>
               </div>
             </div>
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Connected to Firestore"></span>
+            <span className="w-2 h-2 rounded-full bg-[#8FC99B]" title="Active Session"></span>
           </div>
 
           {/* Navigation Links */}
-          <nav className="p-3 space-y-1 text-xs font-medium">
+          <nav className="p-3 space-y-1 text-xs font-sans font-medium">
             <button
               onClick={() => setActiveTab('overview')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition ${
                 activeTab === 'overview'
-                  ? 'bg-purple-600/15 text-purple-300 border border-purple-500/20 font-semibold'
-                  : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                  ? 'bg-[#E98B70]/10 text-[#E98B70] font-semibold'
+                  : 'text-[#66636A] hover:text-[#20212A] hover:bg-[#FFF9F5]'
               }`}
             >
-              <i className="ri-dashboard-line text-base text-purple-400"></i>
+              <i className="ri-dashboard-line text-base text-[#E98B70]"></i>
               <span>Overview</span>
             </button>
 
             <button
               onClick={() => setActiveTab('my-rooms')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition ${
                 activeTab === 'my-rooms'
-                  ? 'bg-purple-600/15 text-purple-300 border border-purple-500/20 font-semibold'
-                  : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                  ? 'bg-[#E98B70]/10 text-[#E98B70] font-semibold'
+                  : 'text-[#66636A] hover:text-[#20212A] hover:bg-[#FFF9F5]'
               }`}
             >
-              <i className="ri-folder-shared-line text-base text-sky-400"></i>
-              <span>My Rooms</span>
-              <span className="ml-auto px-1.5 py-0.5 rounded bg-white/5 text-[10px] text-white/50">{myRooms.length}</span>
+              <i className="ri-folder-shared-line text-base text-[#A99BE8]"></i>
+              <span>My Projects</span>
+              <span className="ml-auto px-2 py-0.5 rounded-full bg-[#E9E1DC] text-[10px] text-[#20212A] font-mono">{myRooms.length}</span>
             </button>
 
             <button
               onClick={() => setActiveTab('public')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition ${
                 activeTab === 'public'
-                  ? 'bg-purple-600/15 text-purple-300 border border-purple-500/20 font-semibold'
-                  : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                  ? 'bg-[#E98B70]/10 text-[#E98B70] font-semibold'
+                  : 'text-[#66636A] hover:text-[#20212A] hover:bg-[#FFF9F5]'
               }`}
             >
-              <i className="ri-community-line text-base text-emerald-400"></i>
+              <i className="ri-community-line text-base text-[#8FC99B]"></i>
               <span>Public Rooms</span>
-              <span className="ml-auto px-1.5 py-0.5 rounded bg-white/5 text-[10px] text-white/50">{publicRooms.length}</span>
+              <span className="ml-auto px-2 py-0.5 rounded-full bg-[#E9E1DC] text-[10px] text-[#20212A] font-mono">{publicRooms.length}</span>
             </button>
 
             <button
               onClick={() => setIsSettingsOpen(true)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/[0.04] transition"
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#66636A] hover:text-[#20212A] hover:bg-[#FFF9F5] transition"
             >
-              <i className="ri-settings-4-line text-base text-white/50"></i>
+              <i className="ri-settings-4-line text-base text-[#66636A]"></i>
               <span>Settings</span>
             </button>
           </nav>
         </div>
 
         {/* User Profile Card at Bottom of Sidebar */}
-        <div className="p-3 border-t border-white/[0.08] bg-[#0E0E12]">
+        <div className="p-3 border-t border-[#E9E1DC] bg-white">
           {user ? (
-            <div className="flex items-center gap-3 p-2 rounded-xl bg-white/[0.03]">
+            <div className="flex items-center gap-3 p-2 rounded-xl bg-[#FFF9F5] border border-[#E9E1DC]">
               <img
                 src={user?.avatar || "https://api.dicebear.com/7.x/identicon/svg?seed=dev"}
                 alt="User Avatar"
-                className="w-9 h-9 rounded-lg object-cover ring-1 ring-white/10"
+                className="w-9 h-9 rounded-lg object-cover ring-1 ring-[#E9E1DC]"
               />
               <div className="flex-1 truncate">
-                <p className="text-xs font-semibold text-white truncate">{user?.name || user?.email}</p>
-                <p className="text-[10px] text-white/40 truncate font-mono">{user?.email}</p>
+                <p className="text-xs font-semibold text-[#20212A] truncate">{user?.name || user?.email}</p>
+                <p className="text-[10px] text-[#66636A] truncate font-mono">{user?.email}</p>
               </div>
               <button
                 onClick={logout}
                 title="Logout"
-                className="p-1.5 text-white/40 hover:text-rose-400 hover:bg-white/5 rounded-lg transition"
+                className="p-1.5 text-[#66636A] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
               >
                 <i className="ri-logout-box-r-line text-sm"></i>
               </button>
@@ -169,9 +167,9 @@ export default function DashboardPage() {
             <div className="p-2">
               <button
                 onClick={() => navigate('/login')}
-                className="w-full py-2 px-3 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-medium text-white transition text-center"
+                className="w-full py-2 px-3 rounded-xl bg-[#E98B70] hover:bg-[#d67b61] text-xs font-semibold text-white transition text-center shadow-sm"
               >
-                Sign In with Firebase
+                Sign In
               </button>
             </div>
           )}
@@ -182,78 +180,78 @@ export default function DashboardPage() {
       <main className="flex-1 overflow-y-auto p-6 md:p-10 max-w-7xl">
         
         {/* Header Greeting & Action Buttons */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-[#E9E1DC]">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-1">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#20212A] tracking-tight mb-1">
               {getGreeting()}, {user?.name ? user.name.split(' ')[0] : 'Developer'}. Ready to build something?
             </h1>
-            <p className="text-sm text-white/60">
-              Manage your real-time Firestore rooms, collaborate with teammates, and execute in WebContainers.
+            <p className="font-sans text-sm text-[#66636A]">
+              Manage your collaborative coding rooms, invite teammates, and run code with AI assistance.
             </p>
           </div>
 
           <div className="flex items-center gap-3 flex-shrink-0">
             <button
               onClick={() => setIsJoinOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-white text-xs font-medium transition active:scale-95 flex items-center gap-2"
+              className="px-4 py-2.5 rounded-xl bg-white hover:bg-[#FFF9F5] border border-[#E9E1DC] text-[#20212A] text-xs font-semibold transition active:scale-95 flex items-center gap-2 shadow-sm"
             >
-              <i className="ri-login-box-line text-sky-400"></i>
+              <i className="ri-login-box-line text-[#66636A]"></i>
               <span>Join Room</span>
             </button>
 
             <button
               onClick={() => setIsCreateOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-medium shadow-lg shadow-purple-600/25 transition active:scale-95 flex items-center gap-2"
+              className="px-4 py-2.5 rounded-xl bg-[#E98B70] hover:bg-[#d67b61] text-white text-xs font-semibold shadow-md transition active:scale-95 flex items-center gap-2"
             >
               <i className="ri-add-line"></i>
-              <span>Create New Room</span>
+              <span>New Project</span>
             </button>
           </div>
         </div>
 
         {/* Real Metrics Bar */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="p-4 rounded-xl bg-[#111114] border border-white/[0.08]">
-            <div className="flex items-center justify-between text-white/50 text-xs mb-2 font-mono">
-              <span>My Rooms</span>
-              <i className="ri-door-open-line text-purple-400"></i>
+          <div className="p-5 rounded-2xl bg-white border border-[#E9E1DC] shadow-sm">
+            <div className="flex items-center justify-between text-[#66636A] text-xs mb-2 font-mono">
+              <span>My Projects</span>
+              <i className="ri-folder-line text-[#E98B70] text-base"></i>
             </div>
-            <div className="text-2xl font-bold text-white">{myRooms.length}</div>
-            <div className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1 font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span>Firestore synced</span>
+            <div className="font-heading text-2xl font-bold text-[#20212A]">{myRooms.length}</div>
+            <div className="text-[11px] text-[#8FC99B] mt-1 flex items-center gap-1 font-mono font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8FC99B]"></span>
+              <span>Active workspaces</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#111114] border border-white/[0.08]">
-            <div className="flex items-center justify-between text-white/50 text-xs mb-2 font-mono">
+          <div className="p-5 rounded-2xl bg-white border border-[#E9E1DC] shadow-sm">
+            <div className="flex items-center justify-between text-[#66636A] text-xs mb-2 font-mono">
               <span>Public Rooms</span>
-              <i className="ri-team-line text-sky-400"></i>
+              <i className="ri-team-line text-[#A99BE8] text-base"></i>
             </div>
-            <div className="text-2xl font-bold text-white">{publicRooms.length}</div>
-            <div className="text-[11px] text-sky-400 mt-1 font-mono">
+            <div className="font-heading text-2xl font-bold text-[#20212A]">{publicRooms.length}</div>
+            <div className="text-[11px] text-[#66636A] mt-1 font-mono">
               <span>Available to join</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#111114] border border-white/[0.08]">
-            <div className="flex items-center justify-between text-white/50 text-xs mb-2 font-mono">
+          <div className="p-5 rounded-2xl bg-white border border-[#E9E1DC] shadow-sm">
+            <div className="flex items-center justify-between text-[#66636A] text-xs mb-2 font-mono">
               <span>AI Engine</span>
-              <i className="ri-sparkling-fill text-amber-400"></i>
+              <i className="ri-sparkling-fill text-[#A99BE8] text-base"></i>
             </div>
-            <div className="text-xl font-bold text-white">Groq Cloud</div>
-            <div className="text-[11px] text-purple-300 mt-1 font-mono">
-              <span>GPT-OSS 20B/120B</span>
+            <div className="font-heading text-xl font-bold text-[#20212A]">Groq Cloud</div>
+            <div className="text-[11px] text-[#A99BE8] mt-1 font-mono font-medium">
+              <span>Contextual Assistant</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#111114] border border-white/[0.08]">
-            <div className="flex items-center justify-between text-white/50 text-xs mb-2 font-mono">
+          <div className="p-5 rounded-2xl bg-white border border-[#E9E1DC] shadow-sm">
+            <div className="flex items-center justify-between text-[#66636A] text-xs mb-2 font-mono">
               <span>Runtime</span>
-              <i className="ri-terminal-box-line text-emerald-400"></i>
+              <i className="ri-terminal-box-line text-[#8FC99B] text-base"></i>
             </div>
-            <div className="text-xl font-bold text-white">WebContainers</div>
-            <div className="text-[11px] text-white/50 mt-1 font-mono">
+            <div className="font-heading text-xl font-bold text-[#20212A]">WebContainers</div>
+            <div className="text-[11px] text-[#66636A] mt-1 font-mono">
               <span>In-browser Node.js</span>
             </div>
           </div>
@@ -266,18 +264,18 @@ export default function DashboardPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search rooms by name or description..."
-              className="w-full bg-[#111114] border border-white/[0.08] focus:border-purple-500 rounded-xl px-4 py-2.5 text-xs text-white placeholder-white/30 outline-none pr-10"
+              placeholder="Search projects by name or description..."
+              className="w-full bg-white border border-[#E9E1DC] focus:border-[#E98B70] rounded-xl px-4 py-2.5 text-xs text-[#20212A] placeholder-[#66636A]/50 outline-none pr-10 shadow-sm"
             />
-            <i className="ri-search-line absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 text-sm"></i>
+            <i className="ri-search-line absolute right-3.5 top-1/2 -translate-y-1/2 text-[#66636A] text-sm"></i>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-white/40 font-mono hidden sm:inline">Language:</span>
+            <span className="text-xs text-[#66636A] font-sans font-medium hidden sm:inline">Language:</span>
             <select
               value={filterLanguage}
               onChange={(e) => setFilterLanguage(e.target.value)}
-              className="bg-[#111114] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white/80 outline-none"
+              className="bg-white border border-[#E9E1DC] rounded-xl px-3 py-2 text-xs text-[#20212A] outline-none shadow-sm font-sans"
             >
               <option value="all">All Languages</option>
               <option value="javascript">JavaScript</option>
@@ -290,31 +288,31 @@ export default function DashboardPage() {
         {/* ROOMS LIST */}
         <div className="mb-12">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-white tracking-tight">
-              {activeTab === 'public' ? 'Public Community Rooms' : 'My Collaborative Rooms'}
+            <h2 className="font-heading text-lg font-bold text-[#20212A] tracking-tight">
+              {activeTab === 'public' ? 'Public Community Rooms' : 'My Collaborative Projects'}
             </h2>
-            <span className="text-xs font-mono text-white/40">{filteredRooms.length} rooms</span>
+            <span className="text-xs font-mono text-[#66636A]">{filteredRooms.length} projects</span>
           </div>
 
           {loadingRooms ? (
-            <div className="p-12 text-center rounded-2xl bg-[#111114] border border-white/[0.06] flex items-center justify-center gap-2 text-white/50">
-              <i className="ri-loader-4-line animate-spin text-xl text-purple-400"></i>
-              <span>Loading rooms from Firestore...</span>
+            <div className="p-12 text-center rounded-2xl bg-white border border-[#E9E1DC] flex items-center justify-center gap-2 text-[#66636A] shadow-sm">
+              <i className="ri-loader-4-line animate-spin text-xl text-[#E98B70]"></i>
+              <span>Loading projects...</span>
             </div>
           ) : filteredRooms.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-[#111114] border border-white/[0.06]">
-              <i className="ri-folder-open-line text-3xl text-white/20 mb-3 block"></i>
-              <h3 className="text-sm font-semibold text-white mb-1">
-                {activeTab === 'public' ? 'No public rooms found' : 'No rooms created yet'}
+            <div className="p-12 text-center rounded-2xl bg-white border border-[#E9E1DC] shadow-sm">
+              <i className="ri-folder-open-line text-4xl text-[#66636A]/40 mb-3 block"></i>
+              <h3 className="font-heading text-base font-bold text-[#20212A] mb-1">
+                {activeTab === 'public' ? 'No public rooms found' : 'No projects created yet'}
               </h3>
-              <p className="text-xs text-white/50 mb-4">
+              <p className="font-sans text-xs text-[#66636A] mb-4">
                 {activeTab === 'public' ? 'Create a public room to let anyone join!' : 'Create your first collaborative room to begin coding together with AI.'}
               </p>
               <button
                 onClick={() => setIsCreateOpen(true)}
-                className="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-medium transition"
+                className="px-4 py-2 rounded-xl bg-[#E98B70] hover:bg-[#d67b61] text-white text-xs font-semibold shadow-sm transition"
               >
-                Create Room
+                Create New Project
               </button>
             </div>
           ) : (
@@ -323,48 +321,48 @@ export default function DashboardPage() {
                 <div
                   key={room.roomId}
                   onClick={() => navigate(`/workspace?room=${room.roomId}`)}
-                  className="group p-5 rounded-2xl bg-[#111114] border border-white/[0.08] hover:border-purple-500/40 hover:bg-[#151519] transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-lg hover:shadow-purple-950/20"
+                  className="group p-5 rounded-2xl bg-white border border-[#E9E1DC] hover:border-[#E98B70]/50 transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-sm hover:shadow-md"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <h3 className="text-base font-semibold text-white group-hover:text-purple-300 transition">
+                        <span className="w-2 h-2 rounded-full bg-[#8FC99B]"></span>
+                        <h3 className="font-heading text-base font-bold text-[#20212A] group-hover:text-[#E98B70] transition">
                           {room.name}
                         </h3>
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded font-mono text-[10px] uppercase bg-white/5 text-purple-300 border border-white/10">
+                        <span className="px-2 py-0.5 rounded-md font-mono text-[10px] uppercase bg-[#FFF9F5] text-[#20212A] border border-[#E9E1DC]">
                           {room.language}
                         </span>
                         <button
                           onClick={(e) => copyRoomInvite(room.roomId, e)}
                           title="Copy Shareable Invite Link"
-                          className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition"
+                          className="p-1.5 rounded-lg text-[#66636A] hover:text-[#20212A] hover:bg-[#FFF9F5] transition"
                         >
                           <i className="ri-share-box-line text-sm"></i>
                         </button>
                       </div>
                     </div>
 
-                    <p className="text-xs text-white/60 line-clamp-2 mb-4 leading-relaxed">
+                    <p className="font-sans text-xs text-[#66636A] line-clamp-2 mb-4 leading-relaxed">
                       {room.description || 'Collaborative coding workspace'}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-white/50">
+                  <div className="pt-3 border-t border-[#E9E1DC] flex items-center justify-between text-xs text-[#66636A]">
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-white/50">
-                        Owner: {room.ownerName || room.ownerEmail || 'Developer'}
+                      <span className="text-[11px] font-sans text-[#66636A]">
+                        Owner: <span className="font-medium text-[#20212A]">{room.ownerName || room.ownerEmail || 'Developer'}</span>
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-mono text-purple-300">
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#FFF9F5] text-[#66636A] border border-[#E9E1DC]">
                         {room.visibility === 'public' ? 'Public' : 'Private'}
                       </span>
-                      <span className="text-purple-400 group-hover:translate-x-0.5 transition-transform">
+                      <span className="text-[#E98B70] group-hover:translate-x-0.5 transition-transform">
                         <i className="ri-arrow-right-line"></i>
                       </span>
                     </div>

@@ -227,7 +227,7 @@ export default function WorkspacePage() {
   const activeFileObj = files[activeFileName] || { content: '' };
 
   return (
-    <div className={`h-screen w-screen flex flex-col bg-[#09090B] text-white overflow-hidden select-none ${
+    <div className={`h-screen w-screen flex flex-col bg-[#171B21] text-[#F4F4F5] overflow-hidden select-none font-sans ${
       activeTheme === 'cyber-violet' ? 'theme-cyber-violet' : ''
     }`}>
       
@@ -249,34 +249,34 @@ export default function WorkspacePage() {
       />
 
       {/* 2. MOBILE RESPONSIVE TAB BAR */}
-      <div className="flex md:hidden bg-[#0C0C0F] border-b border-white/[0.08] text-xs font-mono justify-around py-1.5 select-none">
+      <div className="flex md:hidden bg-[#202630] border-b border-[#292F39] text-xs font-mono justify-around py-1.5 select-none">
         <button
           onClick={() => setMobileView('editor')}
-          className={`px-2 py-1 rounded ${mobileView === 'editor' ? 'bg-purple-600 text-white' : 'text-white/60'}`}
+          className={`px-2 py-1 rounded ${mobileView === 'editor' ? 'bg-[#E98B70] text-white' : 'text-[#A8AFB9]'}`}
         >
           Editor
         </button>
         <button
           onClick={() => setMobileView('files')}
-          className={`px-2 py-1 rounded ${mobileView === 'files' ? 'bg-purple-600 text-white' : 'text-white/60'}`}
+          className={`px-2 py-1 rounded ${mobileView === 'files' ? 'bg-[#E98B70] text-white' : 'text-[#A8AFB9]'}`}
         >
           Files
         </button>
         <button
           onClick={() => setMobileView('ai')}
-          className={`px-2 py-1 rounded ${mobileView === 'ai' ? 'bg-purple-600 text-white' : 'text-white/60'}`}
+          className={`px-2 py-1 rounded ${mobileView === 'ai' ? 'bg-[#E98B70] text-white' : 'text-[#A8AFB9]'}`}
         >
-          Groq AI
+          AI Assistant
         </button>
         <button
           onClick={() => setMobileView('chat')}
-          className={`px-2 py-1 rounded ${mobileView === 'chat' ? 'bg-purple-600 text-white' : 'text-white/60'}`}
+          className={`px-2 py-1 rounded ${mobileView === 'chat' ? 'bg-[#E98B70] text-white' : 'text-[#A8AFB9]'}`}
         >
           Chat
         </button>
         <button
           onClick={() => setMobileView('terminal')}
-          className={`px-2 py-1 rounded ${mobileView === 'terminal' ? 'bg-purple-600 text-white' : 'text-white/60'}`}
+          className={`px-2 py-1 rounded ${mobileView === 'terminal' ? 'bg-[#E98B70] text-white' : 'text-[#A8AFB9]'}`}
         >
           Terminal
         </button>
@@ -286,7 +286,7 @@ export default function WorkspacePage() {
       <div className="flex-1 flex overflow-hidden relative">
         
         {/* LEFT PANEL: FILE EXPLORER & ROOM MEMBERS */}
-        <div className={`md:block ${mobileView === 'files' ? 'block absolute inset-0 z-20 bg-[#0C0C0F]' : 'hidden md:block'}`}>
+        <div className={`md:block ${mobileView === 'files' ? 'block absolute inset-0 z-20 bg-[#202630]' : 'hidden md:block'}`}>
           <FileExplorer
             files={files}
             activeFileName={activeFileName}
@@ -328,11 +328,11 @@ export default function WorkspacePage() {
         </div>
 
         {/* RIGHT PANEL: AI ASSISTANT + TEAM CHAT */}
-        <div className={`w-80 lg:w-96 bg-[#0D0D11] border-l border-white/[0.08] flex flex-col ${
+        <div className={`w-80 lg:w-96 bg-[#202630] border-l border-[#292F39] flex flex-col ${
           mobileView === 'ai' || mobileView === 'chat' ? 'flex absolute inset-0 z-20' : 'hidden md:flex'
         }`}>
           {/* Tab selector bar */}
-          <div className="h-9 border-b border-white/[0.08] flex items-center px-2 text-xs font-medium bg-[#0C0C0F]">
+          <div className="h-9 border-b border-[#292F39] flex items-center px-2 text-xs font-medium bg-[#202630]">
             <button
               onClick={() => {
                 setRightPanelTab('ai');
@@ -340,12 +340,12 @@ export default function WorkspacePage() {
               }}
               className={`flex-1 py-1.5 text-center flex items-center justify-center gap-1.5 rounded transition ${
                 (rightPanelTab === 'ai' && mobileView !== 'chat') || mobileView === 'ai'
-                  ? 'bg-purple-600/20 text-purple-300 font-semibold border-b border-purple-500'
-                  : 'text-white/50 hover:text-white'
+                  ? 'bg-[#292F39] text-[#E98B70] font-semibold border-b-2 border-[#E98B70]'
+                  : 'text-[#A8AFB9] hover:text-[#F4F4F5]'
               }`}
             >
-              <i className="ri-sparkling-fill text-purple-400"></i>
-              <span>Groq AI Assistant</span>
+              <i className="ri-sparkling-fill text-[#A99BE8]"></i>
+              <span>AI Assistant</span>
             </button>
 
             <button
@@ -355,13 +355,13 @@ export default function WorkspacePage() {
               }}
               className={`flex-1 py-1.5 text-center flex items-center justify-center gap-1.5 rounded transition ${
                 (rightPanelTab === 'chat' && mobileView !== 'ai') || mobileView === 'chat'
-                  ? 'bg-sky-500/20 text-sky-300 font-semibold border-b border-sky-400'
-                  : 'text-white/50 hover:text-white'
+                  ? 'bg-[#292F39] text-[#A99BE8] font-semibold border-b-2 border-[#A99BE8]'
+                  : 'text-[#A8AFB9] hover:text-[#F4F4F5]'
               }`}
             >
-              <i className="ri-chat-3-line text-sky-400"></i>
+              <i className="ri-chat-3-line text-[#A99BE8]"></i>
               <span>Team Chat</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8FC99B]"></span>
             </button>
           </div>
 

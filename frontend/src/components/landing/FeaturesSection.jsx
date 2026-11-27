@@ -1,82 +1,102 @@
 import React from 'react';
 
-const FEATURES = [
+const CAPABILITIES = [
   {
     number: '01',
-    title: 'AI Code Generation',
-    description: 'Transform high-level natural language prompts into clean, idiomatic code snippets, algorithms, and full components with integrated diff previews.',
-    icon: 'ri-sparkling-fill',
-    accent: 'purple',
-    highlight: 'Context-Aware AI',
-    detail: 'Understands your entire room file structure and dependencies in real time.'
+    title: 'Real-Time Collaboration',
+    description: 'Collaborate synchronously with your team in shared coding rooms. See teammate presence, active file locations, and live edits synchronized with Yjs CRDT technology.',
+    icon: 'ri-team-line',
+    badge: 'Synchronous Editing',
+    accent: '#E98B70' // Coral
   },
   {
     number: '02',
-    title: 'Real-Time Collaboration',
-    description: 'Experience sub-15ms peer synchronization. See teammate cursors, selections, and active files in real time without merge conflicts or lag.',
-    icon: 'ri-team-line',
-    accent: 'blue',
-    highlight: 'CRDT & WebSockets',
-    detail: 'Synchronized AST parsing ensures lossless concurrent multi-user editing.'
+    title: 'AI-Powered Assistant',
+    description: 'Get contextual programming assistance powered by Groq Cloud models. Explain complex logic, detect runtime bugs, generate components, and review proposed changes with apply/reject controls.',
+    icon: 'ri-sparkling-fill',
+    badge: 'Contextual Intelligence',
+    accent: '#A99BE8' // Lavender
   },
   {
     number: '03',
-    title: 'Collaborative Rooms',
-    description: 'Create private or team rooms in one click. Invite developers via secure shareable links with granular host and contributor access controls.',
-    icon: 'ri-door-open-line',
-    accent: 'purple',
-    highlight: 'Instant Shareable URLs',
-    detail: 'Persistent workspaces with isolated memory sandboxes per room.'
+    title: 'Integrated Development Environment',
+    description: 'A focused, browser-based coding workspace with JetBrains Mono typography, multi-tab file navigation, and safe client-side execution via WebContainers and sandboxed runtimes.',
+    icon: 'ri-terminal-box-line',
+    badge: 'Client Sandbox',
+    accent: '#8FC99B' // Sage/Success
   },
   {
     number: '04',
-    title: 'Built-in Code Execution',
-    description: 'Run JavaScript, TypeScript, and Node.js directly inside your browser powered by WebContainers. Zero cloud spin-up latency and full terminal output.',
-    icon: 'ri-terminal-box-line',
-    accent: 'emerald',
-    highlight: 'In-Browser WebContainers',
-    detail: 'Safe, client-side sandboxed execution with live stdout and console capturing.'
-  },
-  {
-    number: '05',
-    title: 'Team Communication',
-    description: 'Discuss architectural decisions and bugs without ever leaving your IDE. Share highlighted code snippets, typing indicators, and emoji reactions.',
-    icon: 'ri-chat-voice-line',
-    accent: 'blue',
-    highlight: 'Contextual In-IDE Chat',
-    detail: 'Click any snippet in chat to instantly navigate to the exact editor line.'
-  },
-  {
-    number: '06',
-    title: 'Instant Code Sharing',
-    description: 'Whenever AI generates an optimized solution, broadcast it to all participants in one click or apply it directly into your active workspace.',
-    icon: 'ri-share-forward-line',
-    accent: 'purple',
-    highlight: 'One-Click Broadcast',
-    detail: 'Keep the entire team synchronized on every AI suggestion and refactor.'
+    title: 'Project Workspace',
+    description: 'Create, organize, and manage collaborative rooms with fine-grained role-based permissions, persistent Cloud Firestore storage, and instant invitation link sharing.',
+    icon: 'ri-folder-3-line',
+    badge: 'Cloud Persistence',
+    accent: '#E98B70' // Coral
   }
 ];
 
 export default function FeaturesSection() {
   return (
-    <section id="features" className="py-24 relative border-t border-white/[0.06] bg-[#09090B]">
+    <section id="features" className="py-20 relative bg-[#FFF9F5] border-t border-[#E9E1DC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-mono uppercase tracking-widest mb-4">
-            Engineered For Modern Dev Teams
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E9E1DC] text-[#E98B70] text-xs font-mono uppercase tracking-widest mb-3 shadow-xs font-semibold">
+            Platform Capabilities
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
-            Everything your team needs, <br />
-            <span className="bg-gradient-to-r from-purple-400 to-sky-400 bg-clip-text text-transparent">
-              unified in one workspace.
-            </span>
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#20212A] tracking-tight mb-4">
+            Everything your team needs to <br />
+            <span className="text-[#E98B70]">build, learn, and iterate.</span>
           </h2>
-          <p className="text-white/60 text-base sm:text-lg">
-            Say goodbye to jumping between Discord, GitHub PRs, Claude/ChatGPT, and local editors. CodeLab AI brings the entire workflow into a shared canvas.
+          <p className="font-sans text-[#66636A] text-base sm:text-lg leading-relaxed">
+            CodeLab unites collaborative editing, contextual AI assistance, and safe in-browser execution into a seamless, distraction-free environment.
           </p>
         </div>
+
+        {/* 4 Core Feature Cards (PRD 3.4) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {CAPABILITIES.map((item) => (
+            <div
+              key={item.number}
+              className="p-8 rounded-2xl bg-white border border-[#E9E1DC] hover:border-[#E98B70]/40 transition-all duration-200 shadow-sm hover:shadow-md group flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <div 
+                    className="w-12 h-12 rounded-xl flex items-center justify-center text-xl transition group-hover:scale-105"
+                    style={{ backgroundColor: `${item.accent}15`, color: item.accent }}
+                  >
+                    <i className={item.icon}></i>
+                  </div>
+                  <span className="text-xs font-mono font-medium text-[#66636A] px-2.5 py-1 rounded-full bg-[#FFF9F5] border border-[#E9E1DC]">
+                    {item.badge}
+                  </span>
+                </div>
+
+                <h3 className="font-heading text-xl font-bold text-[#20212A] mb-3 group-hover:text-[#E98B70] transition">
+                  {item.title}
+                </h3>
+
+                <p className="font-sans text-[#66636A] text-sm leading-relaxed mb-6">
+                  {item.description}
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-[#E9E1DC] flex items-center justify-between text-xs font-mono text-[#66636A]">
+                <span>Capability {item.number}</span>
+                <span className="flex items-center gap-1 font-sans font-medium text-[#20212A] group-hover:text-[#E98B70] transition">
+                  Learn more <i className="ri-arrow-right-line"></i>
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </section>
+  );
+}
 
         {/* 6 Grid Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

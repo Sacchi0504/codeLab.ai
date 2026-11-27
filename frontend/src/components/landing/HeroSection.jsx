@@ -2,65 +2,80 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 export default function HeroSection() {
+  const scrollToPreview = () => {
+    const el = document.getElementById('preview');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section id="hero" className="relative pt-20 pb-16 md:pt-28 md:pb-24 overflow-hidden">
-      {/* Ambient background glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-purple-600/15 blur-[120px] rounded-full pointer-events-none"></div>
-      <div className="absolute top-1/3 left-1/3 w-[300px] h-[300px] bg-sky-500/10 blur-[100px] rounded-full pointer-events-none"></div>
+    <section id="hero" className="relative pt-16 pb-14 md:pt-24 md:pb-20 overflow-hidden bg-[#FFF9F5]">
+      {/* Subtle warm ambient lighting */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-[#E98B70]/10 blur-[120px] rounded-full pointer-events-none"></div>
+      <div className="absolute top-1/3 left-1/4 w-[350px] h-[350px] bg-[#A99BE8]/10 blur-[120px] rounded-full pointer-events-none"></div>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        {/* Release / Innovation Pill */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-mono mb-8 hover:border-purple-500/40 transition">
-          <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span className="text-white/60">CodeLab 2.0 Released:</span>
-          <span className="text-purple-300 font-medium">In-Browser WebContainers & Live AI Co-editing</span>
-          <i className="ri-arrow-right-s-line text-white/40"></i>
+        
+        {/* Category Pill */}
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E9E1DC] text-xs font-mono mb-8 shadow-sm">
+          <span className="flex h-2 w-2 rounded-full bg-[#E98B70]"></span>
+          <span className="text-[#66636A]">CodeLab Platform:</span>
+          <span className="text-[#20212A] font-semibold">AI Coding Workspace & Live Rooms</span>
+          <i className="ri-sparkling-fill text-[#A99BE8]"></i>
         </div>
 
-        {/* Master Headline */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 leading-[1.08]">
-          Your team's next big idea <br className="hidden sm:block" />
-          <span className="bg-gradient-to-r from-white via-white/90 to-purple-300 bg-clip-text text-transparent">
-            starts in one room.
+        {/* Master Headline (PRD 3.2: "Code. Collaborate. Build Better.") */}
+        <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#20212A] mb-6 leading-[1.08]">
+          Code. Collaborate. <br className="hidden sm:block" />
+          <span className="text-[#E98B70]">
+            Build Better.
           </span>
         </h1>
 
-        {/* Supporting description */}
-        <p className="max-w-2xl mx-auto text-lg sm:text-xl text-white/60 mb-10 leading-relaxed font-normal">
-          Generate code with AI, collaborate with your team in real time, and run your ideas instantly. Everything your development team needs, together in one workspace.
+        {/* Supporting description (PRD 3.2) */}
+        <p className="max-w-2xl mx-auto text-lg sm:text-xl text-[#66636A] mb-10 leading-relaxed font-sans">
+          An AI-powered collaborative coding platform for modern developers. Write code, understand programming concepts, receive contextual AI assistance, and build together in real time.
         </p>
 
-        {/* CTA Button Group */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
+        {/* CTA Button Group (PRD 3.2: "Start Coding Free" & "Watch Demo") */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
           <Link
             to="/register"
-            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-medium text-base shadow-xl shadow-purple-600/25 hover:shadow-purple-500/35 transition active:scale-95 flex items-center justify-center gap-2"
+            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#E98B70] hover:bg-[#D77A5F] text-white font-medium text-base shadow-md shadow-[#E98B70]/25 transition active:scale-95 flex items-center justify-center gap-2"
           >
-            <span>Start Coding for Free</span>
+            <span>Start Coding Free</span>
             <i className="ri-arrow-right-line"></i>
           </Link>
 
-          <Link
-            to="/workspace"
-            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-white/90 hover:text-white font-medium text-base border border-white/[0.1] hover:border-white/[0.2] transition active:scale-95 flex items-center justify-center gap-2"
+          <button
+            onClick={scrollToPreview}
+            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white hover:bg-[#FAF6F2] text-[#20212A] font-medium text-base border border-[#E9E1DC] transition active:scale-95 flex items-center justify-center gap-2 shadow-sm cursor-pointer"
           >
-            <i className="ri-terminal-box-line text-purple-400"></i>
-            <span>Explore the Workspace</span>
-          </Link>
+            <i className="ri-play-circle-line text-[#E98B70] text-lg"></i>
+            <span>Watch Demo</span>
+          </button>
         </div>
 
-        {/* Trust Indicator */}
-        <div className="flex items-center justify-center gap-3 text-xs text-white/40 font-mono">
-          <div className="flex -space-x-1.5 overflow-hidden">
-            <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#09090B]" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Avatar" />
-            <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#09090B]" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Avatar" />
-            <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#09090B]" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Avatar" />
-            <img className="inline-block h-6 w-6 rounded-full ring-2 ring-[#09090B]" src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80" alt="Avatar" />
+        {/* Authentic Trust Indicator (PRD 3.3: no fake statistics or fabricated claims) */}
+        <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-[#66636A] font-sans">
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-white rounded-full border border-[#E9E1DC] shadow-xs">
+            <i className="ri-shield-check-line text-[#8FC99B]"></i>
+            <span className="text-[#20212A] font-medium">Safe Sandbox</span>
+            <span>(In-Browser WebContainers)</span>
           </div>
-          <span className="w-1 h-1 rounded-full bg-white/20"></span>
-          <span>Built for teams that love building.</span>
-          <span className="w-1 h-1 rounded-full bg-white/20"></span>
-          <span className="text-emerald-400">No credit card required</span>
+
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-white rounded-full border border-[#E9E1DC] shadow-xs">
+            <i className="ri-robot-2-line text-[#A99BE8]"></i>
+            <span className="text-[#20212A] font-medium">Groq LLMs</span>
+            <span>(Low Latency)</span>
+          </div>
+
+          <div className="flex items-center gap-1.5 px-3 py-1 bg-white rounded-full border border-[#E9E1DC] shadow-xs">
+            <i className="ri-team-line text-[#E98B70]"></i>
+            <span className="text-[#20212A] font-medium">Real-Time</span>
+            <span>(CRDT Sync)</span>
+          </div>
         </div>
       </div>
     </section>

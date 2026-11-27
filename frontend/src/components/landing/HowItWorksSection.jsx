@@ -5,15 +5,15 @@ const STEPS = [
     step: '01',
     title: 'Create a Room',
     subtitle: 'Zero Setup Required',
-    description: 'Launch an isolated collaborative workspace in seconds. Select your runtime template and send an encrypted invitation link to your teammates.',
+    description: 'Launch an isolated collaborative workspace in seconds. Select your runtime template and send a shareable link to your teammates.',
     icon: 'ri-add-box-line',
-    codeSnippet: '$ codelab create --template react-ts\n✔ Room generated: lab-918-delta\n✔ Share URL: https://codelab.ai/room/lab-918'
+    codeSnippet: '$ codelab create --template react-vite\n✔ Room generated: lab-918-delta\n✔ Share URL: https://codelab.ai/room/lab-918'
   },
   {
     step: '02',
     title: 'Build Together',
     subtitle: 'Multi-User & AI Co-Authoring',
-    description: 'Write, debug, and pair-program simultaneously. Ask the embedded AI assistant for complex refactors, inspect diffs, and broadcast updates instantly.',
+    description: 'Write, debug, and pair-program simultaneously. Ask the embedded AI assistant for complex refactors, inspect diffs, and apply changes.',
     icon: 'ri-code-s-slash-line',
     codeSnippet: 'Elena: "Refactoring the WebGL pipeline."\nAI: "Generated optimized tensor matrix."\nAlex: "Applied to index.js at line 42."'
   },
@@ -21,43 +21,71 @@ const STEPS = [
     step: '03',
     title: 'Run Your Ideas',
     subtitle: 'Client-Side WebContainers',
-    description: 'Hit Run [Ctrl + Enter] to execute JavaScript and Node.js directly within the browser sandbox. Inspect real-time console streams and iterate fast.',
+    description: 'Execute code directly within the browser sandbox. Inspect real-time console streams and iterate rapidly without backend execution risk.',
     icon: 'ri-play-circle-line',
-    codeSnippet: '⚡ Sandboxed WebContainer boot: 120ms\n✔ Tests passing: 24/24 (0 failures)\n✨ Exit code 0 — Deployment ready'
+    codeSnippet: '⚡ Sandboxed WebContainer boot: 120ms\n✔ Tests passing: 24/24 (0 failures)\n✨ Exit code 0 — Ready to iterate'
   }
 ];
 
 export default function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="py-24 relative bg-[#09090B] border-t border-white/[0.06]">
+    <section id="how-it-works" className="py-20 relative bg-[#FFF9F5] border-t border-[#E9E1DC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-20">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-mono uppercase tracking-widest mb-4">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E9E1DC] text-[#E98B70] text-xs font-mono uppercase tracking-widest mb-3 shadow-xs font-semibold">
             Workflow Architecture
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+          <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#20212A] tracking-tight mb-4">
             From idea to running code <br />
-            <span className="bg-gradient-to-r from-white via-white/90 to-purple-400 bg-clip-text text-transparent">
-              in three simple steps.
-            </span>
+            <span className="text-[#E98B70]">in three simple steps.</span>
           </h2>
-          <p className="text-white/60 text-base sm:text-lg">
+          <p className="font-sans text-[#66636A] text-base sm:text-lg leading-relaxed">
             No local development environment setup, no SSH tunnels, and no dependency mismatch between teammates.
           </p>
         </div>
 
-        {/* Timeline on desktop, vertical on mobile */}
+        {/* Timeline cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          
-          {/* Subtle connecting connector line on desktop */}
-          <div className="hidden md:block absolute top-1/2 left-[15%] right-[15%] h-[1px] bg-gradient-to-r from-purple-500/30 via-sky-500/30 to-purple-500/30 -translate-y-24 z-0 pointer-events-none"></div>
-
-          {STEPS.map((item, index) => (
+          {STEPS.map((item) => (
             <div
               key={item.step}
-              className="relative z-10 flex flex-col justify-between p-6 rounded-xl bg-[#111114] border border-white/[0.08] hover:border-purple-500/40 transition-all duration-300 group hover:shadow-xl hover:shadow-purple-950/20"
+              className="flex flex-col justify-between p-7 rounded-2xl bg-white border border-[#E9E1DC] hover:border-[#E98B70]/40 transition-all duration-200 shadow-sm hover:shadow-md group"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-5">
+                  <span className="font-mono text-2xl font-bold text-[#E98B70]">
+                    {item.step}
+                  </span>
+                  <div className="w-10 h-10 rounded-xl bg-[#FFF9F5] border border-[#E9E1DC] flex items-center justify-center text-lg text-[#20212A] group-hover:text-[#E98B70] transition">
+                    <i className={item.icon}></i>
+                  </div>
+                </div>
+
+                <h3 className="font-heading text-lg font-bold text-[#20212A] mb-1">
+                  {item.title}
+                </h3>
+                <span className="text-xs font-sans font-medium text-[#E98B70] mb-3 block">
+                  {item.subtitle}
+                </span>
+
+                <p className="font-sans text-[#66636A] text-sm leading-relaxed mb-6">
+                  {item.description}
+                </p>
+              </div>
+
+              <div className="p-3 bg-[#171B21] rounded-xl font-mono text-[11px] text-[#A8AFB9] overflow-x-auto whitespace-pre leading-relaxed border border-white/5">
+                {item.codeSnippet}
+              </div>
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </section>
+  );
+}
             >
               <div>
                 {/* Step badge & icon */}

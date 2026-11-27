@@ -40,7 +40,7 @@ export default function JoinRoomModal({ isOpen, onClose }) {
       } else {
         setPreviewRoom(null);
         if (cleaned.length > 5) {
-          setError('Room not found on Firestore. Check the room ID or URL.');
+          setError('Room not found. Check the room ID or URL.');
         }
       }
     } catch (err) {
@@ -58,27 +58,27 @@ export default function JoinRoomModal({ isOpen, onClose }) {
     }
 
     if (!user || !firebaseUser) {
-      showToast('Please log in with Firebase to join this room.', 'error');
+      showToast('Please sign in to join collaborative rooms.', 'error');
       navigate('/login');
       return;
     }
 
-    const targetRoomId = previewRoom?.roomId || roomInput.trim();
+    const roomId = previewRoom ? previewRoom.roomId : roomInput.trim();
     setJoining(true);
     setError('');
 
     try {
-      await joinRoom(targetRoomId, {
+      await joinRoom(roomId, {
         uid: firebaseUser.uid,
         email: firebaseUser.email || '',
-        displayName: user.name || firebaseUser.displayName || 'Developer'
+        displayName: user.name || firebaseUser.displayName || 'Teammate'
       });
 
-      showToast(`Joined ${previewRoom?.name || 'Room'}!`, 'success');
+      showToast(`Joined ${previewRoom ? previewRoom.name : 'room'}!`, 'success');
       onClose();
-      navigate(`/workspace?room=${targetRoomId}`);
+      navigate(`/workspace?room=${roomId}`);
     } catch (err) {
-      console.error('[JoinRoomModal] Join error:', err);
+      console.error('[JoinRoomModal] Error joining room:', err);
       setError(err.message || 'Failed to join room.');
     } finally {
       setJoining(false);
@@ -86,107 +86,78 @@ export default function JoinRoomModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="bg-[#111114] border border-white/[0.1] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-        
-        {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center border border-sky-500/20">
-              <i className="ri-login-box-line text-lg"></i>
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-white">Join Collaborative Room</h2>
-              <p className="text-xs text-white/50">Enter room ID or paste an invitation link</p>
-            </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 font-sans">
+      <div className="bg-white border border-[#E9E1DC] rounded-2xl max-w-md w-full p-6 shadow-xl">
+        <div className="flex items-center justify-between pb-4 border-b border-[#E9E1DC]">
+          <div>
+            <h3 className="font-heading text-lg font-bold text-[#20212A]">Join Coding Room</h3>
+            <p className="text-xs text-[#66636A] mt-0.5">Enter a room ID or paste an invite link</p>
           </div>
-          <button onClick={onClose} className="text-white/40 hover:text-white p-1 rounded-lg hover:bg-white/5 transition">
+          <button
+            onClick={onClose}
+            className="p-1 rounded-lg text-[#66636A] hover:text-[#20212A] hover:bg-[#FFF9F5] transition"
+          >
             <i className="ri-close-line text-lg"></i>
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 space-y-4">
+        {error && (
+          <div className="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+            {error}
+          </div>
+        )}
+
+        <div className="mt-4 space-y-4">
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-white/70 mb-1.5">
-              Room Code or Invite URL
+            <label className="block text-xs font-semibold text-[#20212A] mb-1">
+              Room ID or Invite URL
             </label>
-            <div className="relative">
-              <input
-                type="text"
-                value={roomInput}
-                onChange={(e) => handleLookup(e.target.value)}
-                placeholder="Paste room ID (e.g. 5x4aB... or https://...)"
-                className="w-full bg-[#151519] border border-white/10 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-white/30 outline-none focus:border-sky-500 font-mono"
-              />
-              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 text-sm">
-                {loadingLookup ? <i className="ri-loader-4-line animate-spin text-sky-400"></i> : <i className="ri-link"></i>}
-              </span>
-            </div>
+            <input
+              type="text"
+              value={roomInput}
+              onChange={(e) => handleLookup(e.target.value)}
+              placeholder="e.g. room_173200987 or paste link"
+              className="w-full bg-[#FFF9F5] border border-[#E9E1DC] focus:border-[#E98B70] focus:bg-white rounded-xl px-3.5 py-2.5 text-xs text-[#20212A] outline-none font-mono"
+            />
           </div>
 
-          {error && (
-            <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-center gap-2">
-              <i className="ri-error-warning-line"></i>
-              <span>{error}</span>
+          {loadingLookup && (
+            <div className="text-xs text-[#66636A] flex items-center gap-2 font-mono">
+              <i className="ri-loader-4-line animate-spin text-[#E98B70]"></i>
+              <span>Verifying room...</span>
             </div>
           )}
 
-          {/* Room Live Preview Card */}
           {previewRoom && (
-            <div className="p-4 rounded-xl bg-[#151519] border border-white/10 space-y-3">
+            <div className="p-3.5 rounded-xl bg-[#FFF9F5] border border-[#E9E1DC]">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-sky-400">
-                  Firestore Room Found
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-mono">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span>{previewRoom.status || 'Active'}</span>
+                <span className="font-heading font-bold text-sm text-[#20212A]">{previewRoom.name}</span>
+                <span className="px-2 py-0.5 rounded bg-white text-[10px] font-mono text-[#20212A] border border-[#E9E1DC]">
+                  {previewRoom.language}
                 </span>
               </div>
-
-              <div>
-                <h3 className="text-sm font-semibold text-white">{previewRoom.name}</h3>
-                <p className="text-xs text-white/60 line-clamp-2 mt-0.5">{previewRoom.description}</p>
-              </div>
-
-              <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-xs text-white/50 font-mono">
-                <span>Owner: {previewRoom.ownerName || previewRoom.ownerEmail || 'Developer'}</span>
-                <span className="text-purple-300 uppercase">{previewRoom.language}</span>
-              </div>
+              <p className="text-xs text-[#66636A] mt-1">{previewRoom.description || 'Collaborative workspace'}</p>
             </div>
           )}
 
-          {/* Modal Actions */}
-          <div className="pt-4 border-t border-white/[0.08] flex items-center justify-end gap-3">
+          <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#E9E1DC]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium text-white/80 transition"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-[#66636A] hover:text-[#20212A]"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleJoin}
-              disabled={joining || (!previewRoom && !roomInput.trim())}
-              className="px-5 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-xs font-medium shadow-lg shadow-sky-500/20 transition disabled:opacity-50 flex items-center gap-2"
+              disabled={joining || !roomInput.trim()}
+              className="px-5 py-2.5 rounded-xl bg-[#E98B70] hover:bg-[#d67b61] text-white text-xs font-semibold shadow-md transition disabled:opacity-50"
             >
-              {joining ? (
-                <>
-                  <i className="ri-loader-4-line animate-spin"></i>
-                  <span>Joining Room...</span>
-                </>
-              ) : (
-                <>
-                  <span>Join Room</span>
-                  <i className="ri-arrow-right-line"></i>
-                </>
-              )}
+              {joining ? 'Connecting...' : 'Join Workspace'}
             </button>
           </div>
         </div>
-
       </div>
     </div>
   );

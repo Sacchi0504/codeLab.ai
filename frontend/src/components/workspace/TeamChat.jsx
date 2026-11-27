@@ -73,27 +73,27 @@ export default function TeamChat({
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between h-full bg-[#0D0D11] select-text overflow-hidden text-xs">
+    <div className="flex-1 flex flex-col justify-between h-full bg-[#202630] select-text overflow-hidden text-xs font-sans">
       
       {/* Presence Header */}
-      <div className="h-9 px-3 border-b border-white/[0.08] flex items-center justify-between text-xs bg-[#0E0E12] select-none">
-        <div className="flex items-center gap-1.5 font-mono text-[11px] text-white/50">
-          <i className="ri-team-line text-sky-400"></i>
-          <span className="text-white/80 font-medium">Room Chat</span>
+      <div className="h-9 px-3 border-b border-[#292F39] flex items-center justify-between text-xs bg-[#202630] select-none">
+        <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#A8AFB9]">
+          <i className="ri-team-line text-[#8FC99B]"></i>
+          <span className="text-[#F4F4F5] font-medium font-sans">Room Chat</span>
         </div>
-        <div className="flex items-center gap-1 text-[10px] text-sky-400 font-mono">
-          <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
-          <span>{(activePeers || []).length} teammates online</span>
+        <div className="flex items-center gap-1 text-[10px] text-[#8FC99B] font-mono">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#8FC99B] animate-pulse"></span>
+          <span>{(activePeers || []).length} online</span>
         </div>
       </div>
 
       {/* Message History */}
       <div className="flex-1 overflow-y-auto p-3 space-y-3.5">
         {messages.length === 0 ? (
-          <div className="p-4 text-center rounded-xl bg-white/[0.02] border border-white/[0.06] text-white/40">
-            <i className="ri-chat-voice-line text-2xl text-sky-400/60 mb-2 block"></i>
-            <p className="text-xs font-semibold text-white/70 mb-1">Room Chat Initialized</p>
-            <p className="text-[11px]">Send a message or code snippet to your teammates in this room.</p>
+          <div className="p-4 text-center rounded-xl bg-[#292F39] border border-white/5 text-[#A8AFB9]">
+            <i className="ri-chat-voice-line text-2xl text-[#E98B70] mb-2 block"></i>
+            <p className="font-heading text-xs font-bold text-[#F4F4F5] mb-1">Room Chat Initialized</p>
+            <p className="font-sans text-[11px]">Send messages or code snippets to collaborators in this room.</p>
           </div>
         ) : (
           messages.map((msg) => {
@@ -106,9 +106,9 @@ export default function TeamChat({
                 className={`flex flex-col gap-1 ${isMe ? 'items-end' : 'items-start'}`}
               >
                 {/* Message Header */}
-                <div className="flex items-center gap-1.5 text-[10px] text-white/40 font-mono">
+                <div className="flex items-center gap-1.5 text-[10px] text-[#A8AFB9] font-mono">
                   <span className={`font-semibold ${
-                    isAI ? 'text-purple-400' : isMe ? 'text-sky-400' : 'text-white/80'
+                    isAI ? 'text-[#A99BE8]' : isMe ? 'text-[#E98B70]' : 'text-[#F4F4F5]'
                   }`}>
                     {isMe ? 'You' : msg.senderName}
                   </span>
@@ -122,27 +122,27 @@ export default function TeamChat({
                 <div
                   className={`rounded-xl p-2.5 max-w-[90%] leading-relaxed ${
                     isAI
-                      ? 'bg-purple-950/30 border border-purple-500/30 text-purple-100'
+                      ? 'bg-[#292F39] border border-[#A99BE8]/30 text-[#F4F4F5]'
                       : isMe
-                      ? 'bg-sky-600 text-white'
-                      : 'bg-[#151519] border border-white/[0.08] text-white/90'
+                      ? 'bg-[#E98B70] text-white shadow-sm'
+                      : 'bg-[#292F39] border border-white/5 text-[#F4F4F5]'
                   }`}
                 >
-                  {msg.message && <p className="text-xs">{msg.message}</p>}
+                  {msg.message && <p className="text-xs font-sans">{msg.message}</p>}
 
                   {/* Code snippet inside chat */}
                   {msg.snippet && (
-                    <div className="mt-2 rounded-lg bg-[#09090B] border border-white/10 overflow-hidden font-mono text-[11px]">
-                      <div className="px-2 py-1 bg-white/5 flex items-center justify-between text-[10px] text-white/50 border-b border-white/10">
+                    <div className="mt-2 rounded-lg bg-[#171B21] border border-[#292F39] overflow-hidden font-mono text-[11px]">
+                      <div className="px-2 py-1 bg-[#202630] flex items-center justify-between text-[10px] text-[#A8AFB9] border-b border-[#292F39]">
                         <span>Code Snippet</span>
                         <button
                           onClick={() => copySnippet(msg.snippet?.code || '')}
-                          className="hover:text-white transition"
+                          className="hover:text-[#F4F4F5] transition"
                         >
                           Copy
                         </button>
                       </div>
-                      <pre className="p-2 text-sky-200 overflow-x-auto whitespace-pre max-h-48">
+                      <pre className="p-2 text-[#F4F4F5] overflow-x-auto whitespace-pre max-h-48">
                         {msg.snippet.code}
                       </pre>
                     </div>
@@ -158,12 +158,12 @@ export default function TeamChat({
 
       {/* Snippet Input Expansion */}
       {snippetOpen && (
-        <div className="p-2.5 bg-[#111114] border-t border-white/10">
-          <div className="flex items-center justify-between mb-1.5 text-[10px] font-mono text-white/50">
+        <div className="p-2.5 bg-[#202630] border-t border-[#292F39]">
+          <div className="flex items-center justify-between mb-1.5 text-[10px] font-mono text-[#A8AFB9]">
             <span>Attach Code Snippet:</span>
             <button
               onClick={() => setSnippetOpen(false)}
-              className="text-white/40 hover:text-white"
+              className="text-[#A8AFB9] hover:text-[#F4F4F5]"
             >
               Cancel
             </button>
@@ -173,18 +173,18 @@ export default function TeamChat({
             onChange={(e) => setCodeSnippet(e.target.value)}
             placeholder="// Paste code snippet to share with teammates..."
             rows={3}
-            className="w-full bg-[#09090B] border border-white/10 rounded-lg p-2 font-mono text-[11px] text-sky-200 outline-none focus:border-sky-500 resize-none"
+            className="w-full bg-[#171B21] border border-[#292F39] rounded-lg p-2 font-mono text-[11px] text-[#F4F4F5] outline-none focus:border-[#E98B70] resize-none"
           />
         </div>
       )}
 
       {/* Emoji Reactions Bar */}
-      <div className="px-2.5 py-1 bg-[#0E0E12] border-t border-white/[0.06] flex items-center gap-1.5 select-none">
+      <div className="px-2.5 py-1 bg-[#202630] border-t border-[#292F39] flex items-center gap-1.5 select-none">
         {['🚀', '🔥', '👀', '👍', '❤️', '💡'].map((em) => (
           <button
             key={em}
             onClick={() => handleEmojiClick(em)}
-            className="p-1 rounded hover:bg-white/10 text-xs transition"
+            className="p-1 rounded hover:bg-[#292F39] text-xs transition"
           >
             {em}
           </button>
@@ -192,7 +192,7 @@ export default function TeamChat({
         <button
           onClick={() => setSnippetOpen(!snippetOpen)}
           className={`ml-auto px-2 py-0.5 rounded text-[10px] font-mono transition flex items-center gap-1 ${
-            snippetOpen ? 'bg-purple-600 text-white' : 'bg-white/5 text-white/60 hover:text-white'
+            snippetOpen ? 'bg-[#E98B70] text-white' : 'bg-[#292F39] text-[#A8AFB9] hover:text-[#F4F4F5]'
           }`}
         >
           <i className="ri-code-line"></i>
@@ -201,19 +201,19 @@ export default function TeamChat({
       </div>
 
       {/* Message Input Box */}
-      <div className="p-2.5 border-t border-white/[0.08] bg-[#0C0C0F]">
+      <div className="p-2.5 border-t border-[#292F39] bg-[#202630]">
         <form onSubmit={handleSend} className="relative flex items-center">
           <input
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="Type message to room..."
-            className="w-full bg-[#151519] border border-white/10 focus:border-sky-500 rounded-lg px-3 py-2 text-xs text-white placeholder-white/30 outline-none pr-12"
+            className="w-full bg-[#171B21] border border-[#292F39] focus:border-[#E98B70] rounded-xl px-3 py-2 text-xs text-[#F4F4F5] placeholder-[#A8AFB9]/40 outline-none pr-12 font-sans"
           />
           <button
             type="submit"
             disabled={!inputText.trim() && !codeSnippet.trim()}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition disabled:opacity-40"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-[#E98B70] hover:bg-[#d67b61] text-white text-xs font-medium transition disabled:opacity-40"
           >
             <i className="ri-send-plane-fill"></i>
           </button>

@@ -84,10 +84,15 @@ export const createRoom = async (
 };
 
 export const getRoom = async (roomId: string): Promise<Room | null> => {
-  const roomRef = doc(db, 'rooms', roomId);
-  const snap = await getDoc(roomRef);
-  if (!snap.exists()) return null;
-  return snap.data() as Room;
+  try {
+    const roomRef = doc(db, 'rooms', roomId);
+    const snap = await getDoc(roomRef);
+    if (!snap.exists()) return null;
+    return snap.data() as Room;
+  } catch (err) {
+    console.warn('[room.service] getRoom offline fallback:', err);
+    return null;
+  }
 };
 
 export const subscribeToRoom = (
@@ -166,9 +171,15 @@ export const joinRoom = async (
   }
 
   const memberRef = doc(db, 'rooms', roomId, 'members', user.uid);
-  const existing = await getDoc(memberRef);
+  let memberExists = false;
+  try {
+    const existing = await getDoc(memberRef);
+    memberExists = existing.exists();
+  } catch (err) {
+    console.warn('[room.service] member check offline fallback:', err);
+  }
 
-  if (!existing.exists()) {
+  if (!memberExists) {
     const colorIndex = Math.floor(Math.random() * MEMBER_COLORS.length);
     const newMember: RoomMember = {
       userId: user.uid,

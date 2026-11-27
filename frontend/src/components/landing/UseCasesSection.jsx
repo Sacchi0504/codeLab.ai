@@ -42,7 +42,7 @@ const USE_CASES = [
     title: 'Developers Learning Together',
     tag: 'Peer Learning',
     icon: 'ri-book-read-line',
-    headline: 'Tackle LeetCode, algorithms, and new languages with friends.',
+    headline: 'Tackle algorithms and new languages with friends.',
     description: 'Pair up with a study buddy. Write algorithms, analyze time/space complexity with the AI assistant, and verify edge cases directly in the console.',
     perks: ['Built-in console for algorithm testing', 'Interactive AI bug-fix breakdown', 'Shared problem-solving canvas']
   }
@@ -52,22 +52,22 @@ export default function UseCasesSection() {
   const [selectedCase, setSelectedCase] = useState(USE_CASES[0]);
 
   return (
-    <section id="use-cases" className="py-24 relative bg-[#09090B] border-t border-white/[0.06]">
+    <section id="use-cases" className="py-24 bg-[#FFF9F5] border-t border-[#E9E1DC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-400 text-xs font-mono uppercase tracking-widest mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E98B70]/10 border border-[#E98B70]/20 text-[#E98B70] text-xs font-mono font-medium uppercase tracking-widest mb-4">
             Versatile Workflows
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+          <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#20212A] tracking-tight mb-4">
             Built for how developers <br />
-            <span className="bg-gradient-to-r from-purple-400 to-sky-400 bg-clip-text text-transparent">
+            <span className="text-[#E98B70]">
               actually collaborate.
             </span>
           </h2>
-          <p className="text-white/60 text-base sm:text-lg">
-            From late-night hackathon sprints to production engineering spikes, CodeLab AI adapts to your team's rhythm.
+          <p className="font-sans text-[#66636A] text-base sm:text-lg">
+            From late-night hackathon sprints to pair programming and study groups, CodeLab AI adapts to your workflow.
           </p>
         </div>
 
@@ -77,10 +77,10 @@ export default function UseCasesSection() {
             <button
               key={item.id}
               onClick={() => setSelectedCase(item)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition duration-200 ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-sans font-medium transition duration-200 ${
                 selectedCase.id === item.id
-                  ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30'
-                  : 'bg-[#111114] text-white/70 hover:text-white hover:bg-[#151519] border border-white/[0.08]'
+                  ? 'bg-[#20212A] text-white shadow-md'
+                  : 'bg-white text-[#66636A] hover:text-[#20212A] hover:bg-white/80 border border-[#E9E1DC]'
               }`}
             >
               <i className={item.icon}></i>
@@ -90,25 +90,27 @@ export default function UseCasesSection() {
         </div>
 
         {/* Selected Case Detailed Showcase */}
-        <div className="rounded-2xl bg-[#111114] border border-white/[0.08] p-8 md:p-12 relative overflow-hidden">
+        <div className="rounded-2xl bg-white border border-[#E9E1DC] p-8 md:p-12 shadow-sm">
           <div className="max-w-3xl">
-            <div className="inline-block px-3 py-1 rounded bg-purple-500/15 text-purple-300 font-mono text-xs uppercase tracking-wider mb-4 border border-purple-500/20">
+            <div className="inline-block px-3 py-1 rounded bg-[#E98B70]/10 text-[#E98B70] font-mono text-xs uppercase tracking-wider mb-4 border border-[#E98B70]/20">
               {selectedCase.tag}
             </div>
 
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-4 leading-tight">
+            <h3 className="font-heading text-2xl md:text-3xl font-bold text-[#20212A] mb-4 leading-tight">
               {selectedCase.headline}
             </h3>
 
-            <p className="text-white/60 text-base leading-relaxed mb-8">
+            <p className="font-sans text-[#66636A] text-base leading-relaxed mb-8">
               {selectedCase.description}
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-white/[0.08]">
+            <div className="space-y-3">
               {selectedCase.perks.map((perk, i) => (
-                <div key={i} className="flex items-start gap-2.5">
-                  <i className="ri-checkbox-circle-fill text-purple-400 text-base mt-0.5"></i>
-                  <span className="text-sm font-medium text-white/80">{perk}</span>
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-5 h-5 rounded-full bg-[#B6CDB5]/30 flex items-center justify-center text-[#20212A]">
+                    <i className="ri-check-line text-xs"></i>
+                  </div>
+                  <span className="font-sans text-sm text-[#20212A] font-medium">{perk}</span>
                 </div>
               ))}
             </div>

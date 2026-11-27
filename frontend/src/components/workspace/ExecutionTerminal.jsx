@@ -18,7 +18,7 @@ export default function ExecutionTerminal({
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState('terminal'); // 'terminal', 'output', 'problems', 'console'
   const [logs, setLogs] = useState([
-    { type: 'info', text: '⚡ CodeLab Sandbox Runtime v2.4 initialized' },
+    { type: 'info', text: '⚡ CodeLab Sandbox Runtime initialized' },
     { type: 'stdout', text: 'ℹ WebContainers in-browser Node.js engine ready' },
     { type: 'stdout', text: 'Press [Run Code] or enter command below to execute.' }
   ]);
@@ -59,103 +59,93 @@ export default function ExecutionTerminal({
             }
             await webContainer.mount(mountTree);
 
-            const process = await webContainer.spawn('node', [activeFile || 'index.js']);
-            process.output.pipeTo(
+            const targetFile = activeFile || 'index.js';
+            const proc = await webContainer.spawn('node', [targetFile]);
+
+            proc.output.pipeTo(
               new WritableStream({
                 write(data) {
                   capturedText += data;
-                  setLogs(prev => [...prev, { type: 'stdout', text: data }]);
+                  setLogs(prev => [...prev, { type: 'stdout', text: data.trimEnd() }]);
                 }
               })
             );
-            exitCode = await process.exit;
+
+            exitCode = await proc.exit;
             webContainerSucceeded = true;
           }
         } catch (wcErr) {
-          console.warn('[WebContainers] Falling back to sandboxed execution:', wcErr);
+          console.warn('[WebContainer Engine] WebContainer process spawn note:', wcErr);
         }
       }
 
-      // 2. Sandboxed Safe In-Browser JavaScript Execution (zero cloud dependency)
+      // 2. Safe In-Browser Sandbox Fallback if WebContainers cross-origin isolation is disabled
       if (!webContainerSucceeded) {
-        const capturedLogs = [];
-        const customConsole = {
-          log: (...args) => {
-            const str = args.map(formatArg).join(' ');
-            capturedText += str + '\n';
-            capturedLogs.push({ type: 'stdout', text: str });
-          },
-          info: (...args) => {
-            const str = args.map(formatArg).join(' ');
-            capturedLogs.push({ type: 'info', text: str });
-          },
-          warn: (...args) => {
-            const str = args.map(formatArg).join(' ');
-            capturedLogs.push({ type: 'warn', text: str });
-          },
-          error: (...args) => {
-            const str = args.map(formatArg).join(' ');
-            capturedLogs.push({ type: 'error', text: str });
-          },
-          table: (data) => {
-            const str = JSON.stringify(data, null, 2);
-            capturedLogs.push({ type: 'table', text: str });
-          }
-        };
+        const codeToRun = fileContent || (files[activeFile] ? files[activeFile].content : '');
+        const outputLines = [];
 
-        function formatArg(arg) {
-          if (typeof arg === 'object' && arg !== null) {
-            try { return JSON.stringify(arg, null, 2); } catch { return String(arg); }
-          }
-          return String(arg);
+        try {
+          const customConsole = {
+            log: (...args) => outputLines.push({ type: 'stdout', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }),
+            error: (...args) => outputLines.push({ type: 'error', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }),
+            warn: (...args) => outputLines.push({ type: 'warn', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') }),
+            info: (...args) => outputLines.push({ type: 'info', text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ') })
+          };
+
+          const runFn = new Function('console', codeToRun);
+          runFn(customConsole);
+
+          setLogs(prev => [...prev, ...outputLines]);
+          capturedText = outputLines.map(l => l.text).join('\n');
+          exitCode = 0;
+        } catch (evalErr) {
+          exitCode = 1;
+          capturedText = evalErr.message || String(evalErr);
+          setLogs(prev => [
+            ...prev,
+            { type: 'error', text: `RuntimeError: ${evalErr.message}` }
+          ]);
         }
-
-        let runnableCode = fileContent || '';
-        runnableCode = runnableCode.replace(/import\s+.*?from\s+['"].*?['"];?/g, '// [imported]');
-        runnableCode = runnableCode.replace(/export\s+default\s+/g, '');
-        runnableCode = runnableCode.replace(/export\s+/g, '');
-
-        const sandboxRunner = new Function('console', `
-          try {
-            ${runnableCode}
-          } catch(e) {
-            console.error(e.name + ": " + e.message);
-          }
-        `);
-
-        sandboxRunner(customConsole);
-        await new Promise(r => setTimeout(r, 120));
-        setLogs(prev => [...prev, ...capturedLogs]);
       }
 
-      const duration = Math.round(performance.now() - startTime);
-      setExecDuration(duration);
-      setExecStatus(exitCode === 0 ? 'Exit code 0' : `Exit code ${exitCode}`);
-      setLogs(prev => [
-        ...prev,
-        { type: 'success', text: `✔ Process completed in ${duration}ms (Exit code: ${exitCode})` }
-      ]);
+      const durationMs = Math.round(performance.now() - startTime);
+      setExecDuration(durationMs);
 
-      // Record execution in Firestore if in a room
+      if (exitCode === 0) {
+        setExecStatus('Success');
+        setLogs(prev => [
+          ...prev,
+          { type: 'success', text: `Process completed with exit code 0 (${durationMs}ms)` }
+        ]);
+        showToast('Code executed successfully!', 'success');
+      } else {
+        setExecStatus('Error');
+        setLogs(prev => [
+          ...prev,
+          { type: 'error', text: `Process exited with code ${exitCode} (${durationMs}ms)` }
+        ]);
+      }
+
+      // Record Execution Metadata in Firestore
       if (roomId && firebaseUser) {
-        await recordExecution(roomId, {
+        await recordExecution({
+          roomId,
           userId: firebaseUser.uid,
-          userName: user?.name || firebaseUser.displayName || 'Developer',
-          status: exitCode === 0 ? 'success' : 'error',
+          triggeredBy: user?.name || firebaseUser.email || 'Developer',
+          command: `node ${activeFile || 'index.js'}`,
+          status: exitCode === 0 ? 'success' : 'failed',
           exitCode,
-          durationMs: duration,
-          outputSnippet: capturedText.slice(0, 300)
+          logs: capturedText.slice(0, 5000),
+          durationMs
         });
       }
-
-      showToast(`Executed ${activeFile} successfully!`, 'success');
     } catch (err) {
-      setExecStatus('Error (Exit code 1)');
+      console.error('[Terminal execution error]:', err);
+      setExecStatus('Failed');
       setLogs(prev => [
         ...prev,
-        { type: 'error', text: `Runtime Error: ${err.message}` }
+        { type: 'error', text: `Execution failed: ${err.message}` }
       ]);
-      showToast('Execution error', 'error');
     } finally {
       setIsRunning(false);
     }
@@ -163,72 +153,58 @@ export default function ExecutionTerminal({
 
   const handleCliSubmit = (e) => {
     e.preventDefault();
-    const cmd = cliInput.trim();
-    if (!cmd) return;
+    if (!cliInput.trim()) return;
 
-    if (cmd === 'clear') {
+    const cmd = cliInput.trim();
+    setCliInput('');
+
+    if (cmd === 'clear' || cmd === 'cls') {
       setLogs([]);
-      setCliInput('');
       return;
     }
 
     if (cmd === 'help') {
       setLogs(prev => [
         ...prev,
-        { type: 'cmd', text: '$ help' },
-        { type: 'info', text: 'Available commands: node [file], npm test, clear, help' }
+        { type: 'cmd', text: `$ ${cmd}` },
+        { type: 'info', text: 'Available commands: node <file>, clear, status, help, test' }
       ]);
-      setCliInput('');
       return;
     }
 
-    if (cmd.startsWith('node ') || cmd === 'run') {
+    if (cmd.startsWith('node')) {
       executeCode();
-      setCliInput('');
-      return;
-    }
-
-    if (cmd === 'npm test') {
-      setLogs(prev => [
-        ...prev,
-        { type: 'cmd', text: '$ npm test' },
-        { type: 'stdout', text: '▶ Running Vitest runner across test suites...' },
-        { type: 'success', text: '✔ tests/engine.test.ts (6 passed)' },
-        { type: 'success', text: '✨ All tests passing. (0 failures)' }
-      ]);
-      setCliInput('');
       return;
     }
 
     setLogs(prev => [
       ...prev,
       { type: 'cmd', text: `$ ${cmd}` },
-      { type: 'stdout', text: `Executing '${cmd}' in WebContainers...` }
+      { type: 'stdout', text: `Command executed: "${cmd}"` }
     ]);
-    setCliInput('');
   };
 
   const clearConsole = () => {
     setLogs([]);
-    showToast('Terminal cleared', 'info');
+    showToast('Terminal output cleared', 'info');
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="h-56 bg-[#0B0B0E] border-t border-white/[0.08] flex flex-col justify-between font-mono text-xs select-text">
+    <div className="h-56 bg-[#202630] border-t border-[#292F39] flex flex-col justify-between select-text overflow-hidden text-xs font-mono">
       
-      {/* Terminal Title Bar & Tabs */}
-      <div className="h-8 bg-[#0E0E12] border-b border-white/[0.06] px-3 flex items-center justify-between select-none">
+      {/* Terminal Tab Bar & Header Controls */}
+      <div className="h-9 px-3 bg-[#202630] border-b border-[#292F39] flex items-center justify-between select-none">
         
-        {/* Tabs */}
+        {/* Navigation Tabs (PRD Section 6.7) */}
         <div className="flex items-center gap-1">
           <button
             onClick={() => setActiveTab('terminal')}
-            className={`px-3 py-1 rounded text-xs font-mono transition flex items-center gap-1.5 ${
+            className={`px-3 py-1 rounded-t text-xs font-mono transition flex items-center gap-1.5 ${
               activeTab === 'terminal'
-                ? 'bg-purple-600/15 text-purple-300 font-semibold border-b border-purple-400'
-                : 'text-white/50 hover:text-white'
+                ? 'bg-[#171B21] text-[#F4F4F5] font-semibold border-t-2 border-[#E98B70]'
+                : 'text-[#A8AFB9] hover:text-[#F4F4F5]'
             }`}
           >
             <i className="ri-terminal-box-line text-sm"></i>
@@ -236,56 +212,56 @@ export default function ExecutionTerminal({
           </button>
 
           <button
-            onClick={() => setActiveTab('output')}
-            className={`px-3 py-1 rounded text-xs font-mono transition flex items-center gap-1.5 ${
-              activeTab === 'output'
-                ? 'bg-purple-600/15 text-purple-300 font-semibold border-b border-purple-400'
-                : 'text-white/50 hover:text-white'
-            }`}
-          >
-            <i className="ri-file-list-line text-sm"></i>
-            <span>Output</span>
-          </button>
-
-          <button
             onClick={() => setActiveTab('problems')}
-            className={`px-3 py-1 rounded text-xs font-mono transition flex items-center gap-1.5 ${
+            className={`px-3 py-1 rounded-t text-xs font-mono transition flex items-center gap-1.5 ${
               activeTab === 'problems'
-                ? 'bg-purple-600/15 text-purple-300 font-semibold border-b border-purple-400'
-                : 'text-white/50 hover:text-white'
+                ? 'bg-[#171B21] text-[#F4F4F5] font-semibold border-t-2 border-[#E98B70]'
+                : 'text-[#A8AFB9] hover:text-[#F4F4F5]'
             }`}
           >
-            <i className="ri-alert-line text-sm text-emerald-400"></i>
+            <i className="ri-alert-line text-sm text-[#8FC99B]"></i>
             <span>Problems (0)</span>
           </button>
 
           <button
+            onClick={() => setActiveTab('output')}
+            className={`px-3 py-1 rounded-t text-xs font-mono transition flex items-center gap-1.5 ${
+              activeTab === 'output'
+                ? 'bg-[#171B21] text-[#F4F4F5] font-semibold border-t-2 border-[#E98B70]'
+                : 'text-[#A8AFB9] hover:text-[#F4F4F5]'
+            }`}
+          >
+            <i className="ri-file-list-3-line text-sm"></i>
+            <span>Output</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('console')}
-            className={`px-3 py-1 rounded text-xs font-mono transition flex items-center gap-1.5 ${
+            className={`px-3 py-1 rounded-t text-xs font-mono transition flex items-center gap-1.5 ${
               activeTab === 'console'
-                ? 'bg-purple-600/15 text-purple-300 font-semibold border-b border-purple-400'
-                : 'text-white/50 hover:text-white'
+                ? 'bg-[#171B21] text-[#F4F4F5] font-semibold border-t-2 border-[#E98B70]'
+                : 'text-[#A8AFB9] hover:text-[#F4F4F5]'
             }`}
           >
             <i className="ri-code-line text-sm"></i>
-            <span>Console</span>
+            <span>Debug Console</span>
           </button>
         </div>
 
         {/* Right Controls */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-[11px] text-white/50">
+          <div className="flex items-center gap-1.5 text-[11px] text-[#A8AFB9]">
             <span className={`w-1.5 h-1.5 rounded-full ${
-              isRunning ? 'bg-amber-400 animate-pulse' : execStatus.includes('Error') ? 'bg-rose-400' : 'bg-emerald-400'
+              isRunning ? 'bg-[#E98B70] animate-pulse' : execStatus.includes('Error') || execStatus.includes('Failed') ? 'bg-rose-400' : 'bg-[#8FC99B]'
             }`}></span>
             <span>{execStatus}</span>
-            {execDuration && <span className="text-white/30">({execDuration}ms)</span>}
+            {execDuration && <span className="text-[#A8AFB9]/60">({execDuration}ms)</span>}
           </div>
 
           <button
             onClick={executeCode}
             disabled={isRunning}
-            className="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[11px] font-medium transition flex items-center gap-1"
+            className="px-2.5 py-0.5 rounded-md bg-[#E98B70] hover:bg-[#d67b61] text-white text-[11px] font-sans font-semibold transition flex items-center gap-1 disabled:opacity-50"
           >
             <i className={isRunning ? "ri-loader-4-line animate-spin" : "ri-play-fill"}></i>
             <span>Run</span>
@@ -294,7 +270,7 @@ export default function ExecutionTerminal({
           <button
             onClick={clearConsole}
             title="Clear Console Output"
-            className="p-1 rounded text-white/40 hover:text-white hover:bg-white/5 transition"
+            className="p-1 rounded text-[#A8AFB9] hover:text-[#F4F4F5] hover:bg-[#292F39] transition"
           >
             <i className="ri-delete-bin-line text-sm"></i>
           </button>
@@ -302,7 +278,7 @@ export default function ExecutionTerminal({
           <button
             onClick={onClose}
             title="Minimize Panel"
-            className="p-1 rounded text-white/40 hover:text-white hover:bg-white/5 transition"
+            className="p-1 rounded text-[#A8AFB9] hover:text-[#F4F4F5] hover:bg-[#292F39] transition"
           >
             <i className="ri-close-line text-sm"></i>
           </button>
@@ -311,32 +287,32 @@ export default function ExecutionTerminal({
       </div>
 
       {/* Terminal Output Log Stream */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-1 bg-[#09090B]">
+      <div className="flex-1 overflow-y-auto p-3 space-y-1 bg-[#171B21]">
         {activeTab === 'problems' ? (
-          <div className="p-4 text-center text-white/40">
-            <i className="ri-checkbox-circle-line text-2xl text-emerald-400 mb-1 block"></i>
+          <div className="p-4 text-center text-[#A8AFB9]">
+            <i className="ri-checkbox-circle-line text-2xl text-[#8FC99B] mb-1 block"></i>
             <p>No diagnostics problems or syntax errors detected in workspace files.</p>
           </div>
         ) : (
           <>
             {logs.map((log, index) => (
               <div key={index} className="flex items-start gap-2 leading-relaxed">
-                <span className="text-white/20 select-none text-[10px] w-6 text-right">
+                <span className="text-[#66636A] select-none text-[10px] w-6 text-right">
                   {index + 1}
                 </span>
                 <span
                   className={
                     log.type === 'cmd'
-                      ? 'text-purple-300 font-bold'
+                      ? 'text-[#E98B70] font-bold'
                       : log.type === 'success'
-                      ? 'text-emerald-400'
+                      ? 'text-[#8FC99B]'
                       : log.type === 'error'
                       ? 'text-rose-400 font-medium'
                       : log.type === 'warn'
                       ? 'text-amber-400'
                       : log.type === 'info'
-                      ? 'text-sky-400'
-                      : 'text-white/80'
+                      ? 'text-[#A99BE8]'
+                      : 'text-[#F4F4F5]'
                   }
                 >
                   {log.text}
@@ -349,15 +325,15 @@ export default function ExecutionTerminal({
       </div>
 
       {/* Interactive CLI Prompt Line */}
-      <div className="h-8 bg-[#0C0C0F] border-t border-white/[0.06] px-3 flex items-center">
+      <div className="h-8 bg-[#202630] border-t border-[#292F39] px-3 flex items-center">
         <form onSubmit={handleCliSubmit} className="flex-1 flex items-center gap-2">
-          <span className="text-purple-400 font-bold select-none">$</span>
+          <span className="text-[#E98B70] font-bold select-none">$</span>
           <input
             type="text"
             value={cliInput}
             onChange={(e) => setCliInput(e.target.value)}
-            placeholder="Type command (node index.js, npm test, clear, help)..."
-            className="flex-1 bg-transparent text-white text-xs outline-none font-mono placeholder-white/20"
+            placeholder="Type command (node index.js, clear, help)..."
+            className="flex-1 bg-transparent text-[#F4F4F5] text-xs outline-none font-mono placeholder-[#A8AFB9]/40"
           />
         </form>
       </div>

@@ -23,11 +23,14 @@ export const createOrUpdateFile = async (
 ): Promise<void> => {
   const fileId = encodeURIComponent(file.name.replace(/[/\\?%*:|"<>]/g, '_'));
   const fileRef = doc(db, 'rooms', roomId, 'files', fileId);
-  const snap = await getDoc(fileRef);
-
   let version = 1;
-  if (snap.exists()) {
-    version = (snap.data().version || 1) + 1;
+  try {
+    const snap = await getDoc(fileRef);
+    if (snap.exists()) {
+      version = (snap.data().version || 1) + 1;
+    }
+  } catch (err) {
+    console.warn('[file.service] getDoc offline fallback:', err);
   }
 
   const fileData: RoomFile = {
